@@ -60,6 +60,7 @@ keybind = shift+enter=text:\n
 keybind = alt+backspace=text:\x1b\x7f
 # Quake-style dropdown terminal (replaces OmniWM's quake terminal under AeroSpace)
 keybind = global:opt+grave_accent=toggle_quick_terminal
+keybind = ctrl+shift+v=paste_from_clipboard
 
 # keybind = ctrl+shift+j=write_screen_file:paste
 
