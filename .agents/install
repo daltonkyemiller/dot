@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+force=false
+dry_run=false
+
+usage() {
+  cat <<'EOF'
+Usage: ./.agents/install [--force] [--dry-run]
+
+Links shared agent instructions into ~/.agents only.
+Pi and Amp own their respective AGENTS endpoints; OMP is not required.
+Existing skills and unrelated configuration are left untouched.
+--force backs up conflicting entries before replacing them.
+EOF
+}
+
+check_path() {
+  local source_path="$1"
+  local target_path="$2"
+  if [[ -L "$target_path" && "$target_path" -ef "$source_path" ]]; then
+    return
+  fi
+  if [[ ( -e "$target_path" || -L "$target_path" ) && "$force" != true ]]; then
+    printf '%s already exists. Re-run with --force to back it up and replace it.\n' "$target_path" >&2
+    exit 1
+  fi
+}
+
+link_path() {
+  local source_path="$1"
+  local target_path="$2"
+
+  if [[ -L "$target_path" && "$target_path" -ef "$source_path" ]]; then
+    return
+  fi
+
+  if [[ "$dry_run" == true ]]; then
+    printf 'Would link %s -> %s (back up existing entry first)\n' "$target_path" "$source_path"
+    return
+  fi
+
+  if [[ -e "$target_path" || -L "$target_path" ]]; then
+    local backup_path
+    backup_path="$(mktemp -d "${target_path}.before-dotfiles.XXXXXXXX")"
+    mv "$target_path" "$backup_path/$(basename "$target_path")"
+    printf 'Backed up %s to %s\n' "$target_path" "$backup_path"
+  fi
+
+  mkdir -p "$(dirname "$target_path")"
+  ln -s "$source_path" "$target_path"
+  printf 'Linked %s -> %s\n' "$target_path" "$source_path"
+}
+
+while (( $# > 0 )); do
+  case "$1" in
+    --force) force=true ;;
+    --dry-run) dry_run=true ;;
+    --help|-h) usage; exit 0 ;;
+    *) usage >&2; exit 1 ;;
+  esac
+  shift
+done
+
+: "${HOME:?HOME must be set explicitly}"
+if [[ -L "$HOME/.agents" || ( -e "$HOME/.agents" && ! -d "$HOME/.agents" ) ]]; then
+  printf 'Refusing non-directory or symlink ancestor: %s/.agents\n' "$HOME" >&2
+  exit 1
+fi
+
+check_path "$DOTFILES_DIR/.agents/instructions" "$HOME/.agents/instructions"
+check_path "$DOTFILES_DIR/AGENTS.md" "$HOME/.agents/AGENTS.md"
+link_path "$DOTFILES_DIR/.agents/instructions" "$HOME/.agents/instructions"
+link_path "$DOTFILES_DIR/AGENTS.md" "$HOME/.agents/AGENTS.md"
+
+if [[ "$dry_run" != true ]]; then
+  printf 'Installed shared agent instructions. Start a new agent session to load them.\n'
+fi

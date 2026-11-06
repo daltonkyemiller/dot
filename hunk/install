@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly VERSION="0.18.0-beta.0"
+readonly DARWIN_ARM64_SHA256="dba57132715645c074fb428eae18de3459e0f08df95064cc586ba3e3cf94fc6b"
+readonly INSTALL_DIRECTORY="${HUNK_INSTALL_DIRECTORY:-$HOME/.local/bin}"
+readonly BUNDLE_DIRECTORY="${HUNK_BUNDLE_DIRECTORY:-$HOME/.local/lib/hunk/$VERSION}"
+
+if [[ "$(uname -s)" != "Darwin" || "$(uname -m)" != "arm64" ]]; then
+  printf 'Hunk beta installer currently supports macOS arm64 only.\n' >&2
+  exit 1
+fi
+
+archive_directory="$(mktemp -d)"
+trap 'rm -rf "$archive_directory"' EXIT
+
+archive="$archive_directory/hunkdiff-darwin-arm64.tar.gz"
+url="https://github.com/modem-dev/hunk/releases/download/v${VERSION}/hunkdiff-darwin-arm64.tar.gz"
+curl --fail --location --silent --show-error "$url" --output "$archive"
+
+actual_sha256="$(shasum -a 256 "$archive" | awk '{print $1}')"
+if [[ "$actual_sha256" != "$DARWIN_ARM64_SHA256" ]]; then
+  printf 'Hunk archive checksum mismatch.\nExpected: %s\nActual:   %s\n' "$DARWIN_ARM64_SHA256" "$actual_sha256" >&2
+  exit 1
+fi
+
+tar -xzf "$archive" -C "$archive_directory"
+mkdir -p "$INSTALL_DIRECTORY"
+mkdir -p "$BUNDLE_DIRECTORY/skills/hunk-review"
+install -m 755 "$archive_directory/hunkdiff-darwin-arm64/hunk" "$BUNDLE_DIRECTORY/hunk"
+install -m 644 "$archive_directory/hunkdiff-darwin-arm64/metadata.json" "$BUNDLE_DIRECTORY/metadata.json"
+install -m 644 "$archive_directory/hunkdiff-darwin-arm64/skills/hunk-review/SKILL.md" "$BUNDLE_DIRECTORY/skills/hunk-review/SKILL.md"
+ln -sfn "$BUNDLE_DIRECTORY/hunk" "$INSTALL_DIRECTORY/hunk"
+"$INSTALL_DIRECTORY/hunk" --version

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "local": { "directory": ".agents/skills", "discovery": "directories-with-SKILL.md" },
+  "portableExclude": ["ardia", "rex", "ghosthand", "public-site-deployment"],
+  "portableRequired": [
+    "working-with-evidence", "designing-interfaces", "code-style", "testing-practices",
+    "impeccable", "emil-design-eng", "apple-design", "web-animation-design"
+  ],
+  "profiles": {
+    "portable": {
+      "local": "all-canonical",
+      "toolOwned": false,
+      "retiredFromDefault": false
+    },
+    "host": { "extends": "portable", "preserveUnmanaged": true }
+  },
+  "selective": {},
+  "toolOwned": {
+    "fleet": "Fleet installer; receipt-owned host skill, no independently maintained dotfiles copy",
+    "building-plugins": "Amp built-in skills",
+    "building-skills": "Amp built-in skills",
+    "claude-plugins": "Claude plugin cache; all plugin-provided skills remain tool-owned"
+  },
+  "retiredFromDefault": {
+    "cloud": "Retired by request; Browser Use Cloud SDK skill and installed copies archived outside discovery",
+    "composio-cli": "Retired by worksheet; installed skill exposure archived, mandatory gateway policy removed; service accounts unchanged",
+    "context7": "Consolidated into find-docs; helper and attribution retained there, former trees archived",
+    "cua-driver": "Retired by worksheet; installed skill archived, application and Fleet guest control unchanged",
+    "cua-sandboxes": "Retired by worksheet; installed skill archived, existing sandboxes unchanged",
+    "cua-spaces": "Retired by worksheet; installed skill archived, existing Spaces unchanged",
+    "cua-volume": "Retired by worksheet; installed skill archived, shared volume data unchanged",
+    "dialkit": "Retired by the skills audit; installed copies archived outside discovery",
+    "electron": "Retired by request; canonical and installed skill copies archived, applications unchanged",
+    "estimate": "Retired by the skills audit; skill copies archived, application remains installed",
+    "find-animation-opportunities": "Consolidated into improve-animations; originals and provenance archived",
+    "find-skills": "Retired by the skills audit; canonical and installed copies archived outside discovery",
+    "firefox-cli": "Retired by worksheet; installed skill archived, browser and authenticated profiles unchanged",
+    "gui-automation": "Retired by worksheet; installed skill archived, applications unchanged",
+    "herdr": "Retired by worksheet; installed skill archived, terminal application and configuration unchanged",
+    "here-now": "Retired by worksheet; installed skill archived, MDX publication no longer defaults here; existing sites unchanged",
+    "landing-page-design": "Retired by the design audit; canonical and installed copies archived outside discovery",
+    "nucleo-icons": "Retired by worksheet; installed skill exposure archived, licensed application/assets and MCP unchanged",
+    "nucleo-customize": "Retired by worksheet; installed skill exposure archived, licensed application/assets and MCP unchanged",
+    "open-source": "Retired by request; Browser Use Python SDK skill and installed copies archived outside discovery",
+    "pick-ui-library": "Retired by the skills audit; canonical and installed copies archived outside discovery",
+    "prototype": "Retired by the skills audit; canonical and installed copies archived outside discovery",
+    "remote-browser": "Retired by request; local browser-use harness skill retained unchanged",
+    "review": "Retired duplicate workflow; shared review policy owns reviews, code-review remains Hunk-specific",
+    "review-animations": "Consolidated into improve-animations; detailed standards retained as a reference, originals archived",
+    "tab": "Retired by worksheet; installed skill archived, application unchanged; local Browser Use retained",
+    "tanstack-start": "Retired by worksheet; installed skill archived, existing projects and framework unchanged",
+    "x402": "Retired by request; skill copies archived, no wallet or payment configuration changed"
+  }
+}

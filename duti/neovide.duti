@@ -1,0 +1,20 @@
+# Neovide as the default/fallback editor. Apply with: duti duti/neovide.duti
+# macOS refuses a handler for public.data, so unknown extensions still prompt;
+# Neovide declares "*" so it is offered there.
+com.neovide.neovide public.text all
+com.neovide.neovide public.plain-text all
+com.neovide.neovide public.utf8-plain-text all
+com.neovide.neovide public.source-code all
+com.neovide.neovide public.script all
+com.neovide.neovide public.shell-script all
+com.neovide.neovide public.json all
+com.neovide.neovide public.yaml all
+com.neovide.neovide public.xml all
+com.neovide.neovide net.daringfireball.markdown all
+com.neovide.neovide public.log all
+com.neovide.neovide public.comma-separated-values-text all
+com.neovide.neovide .toml all
+com.neovide.neovide .lua all
+com.neovide.neovide .tsx all
+com.neovide.neovide .conf all
+com.neovide.neovide .env all

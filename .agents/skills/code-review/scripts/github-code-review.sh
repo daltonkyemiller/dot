@@ -84,20 +84,18 @@ json_count() {
 
 write_pr_rows() {
   jq -r '
-    def codiff_pr_url:
-      "codiff://github/" + (.repository.nameWithOwner // "") + "/pull/" + (.number | tostring);
     if length == 0 then
       "_No pull requests found for this range._"
     else
-      "| Repo | PR | State | Author | Updated | Links |",
+      "| Repo | PR | State | Author | Updated | Hunk review |",
       "| --- | --- | --- | --- | --- | --- |",
       (.[] | [
         (.repository.nameWithOwner // ""),
-        ("[#" + (.number | tostring) + " " + (.title // "" | gsub("\\|"; "\\|")) + "](" + codiff_pr_url + ")"),
+        ("[#" + (.number | tostring) + " " + (.title // "" | gsub("\\|"; "\\|")) + "](" + (.url // "") + ")"),
         (.state // ""),
         (.author.login // ""),
         ((.updatedAt // .createdAt // "")[0:10]),
-        ("[codiff](" + codiff_pr_url + ")")
+        ("`gh pr diff " + (.number | tostring) + " --repo " + (.repository.nameWithOwner // "") + " \\| hunk pager`")
       ] | "| " + join(" | ") + " |")
     end
   ' "$1"
@@ -105,20 +103,18 @@ write_pr_rows() {
 
 write_commit_rows() {
   jq -r '
-    def codiff_commit_url:
-      "codiff://github/" + (.repository.nameWithOwner // .repository.fullName // .repository.name // "") + "/commit/" + (.sha // "");
     if length == 0 then
       "_No commits found for this range._"
     else
-      "| Repo | Commit | Author Date | Author | Message | Links |",
+      "| Repo | Commit | Author Date | Author | Message | Hunk review |",
       "| --- | --- | --- | --- | --- | --- |",
       (.[] | [
         (.repository.nameWithOwner // .repository.fullName // .repository.name // ""),
-        ("[`" + ((.sha // "")[0:7]) + "`](" + codiff_commit_url + ")"),
+        ("[`" + ((.sha // "")[0:7]) + "`](" + (.url // "") + ")"),
         ((.commit.author.date // .commit.committer.date // "")[0:10]),
         (.author.login // .commit.author.name // ""),
         ((.commit.messageHeadline // .commit.message // "" | split("\n")[0]) | gsub("\\|"; "\\|")),
-        ("[codiff](" + codiff_commit_url + ")")
+        ("`hunk show " + (.sha // "") + "`")
       ] | "| " + join(" | ") + " |")
     end
   ' "$1"
@@ -126,19 +122,17 @@ write_commit_rows() {
 
 write_my_pr_rows() {
   jq -r '
-    def codiff_pr_url:
-      "codiff://github/" + (.repository.nameWithOwner // "") + "/pull/" + (.number | tostring);
     if length == 0 then
       "_No pull requests authored by the authenticated user found for this range._"
     else
-      "| Repo | PR | State | Updated | Links |",
+      "| Repo | PR | State | Updated | Hunk review |",
       "| --- | --- | --- | --- | --- |",
       (.[] | [
         (.repository.nameWithOwner // ""),
-        ("[#" + (.number | tostring) + " " + (.title // "" | gsub("\\|"; "\\|")) + "](" + codiff_pr_url + ")"),
+        ("[#" + (.number | tostring) + " " + (.title // "" | gsub("\\|"; "\\|")) + "](" + (.url // "") + ")"),
         (.state // ""),
         ((.updatedAt // .createdAt // "")[0:10]),
-        ("[codiff](" + codiff_pr_url + ")")
+        ("`gh pr diff " + (.number | tostring) + " --repo " + (.repository.nameWithOwner // "") + " \\| hunk pager`")
       ] | "| " + join(" | ") + " |")
     end
   ' "$1"
@@ -146,19 +140,17 @@ write_my_pr_rows() {
 
 write_my_commit_rows() {
   jq -r '
-    def codiff_commit_url:
-      "codiff://github/" + (.repository.nameWithOwner // .repository.fullName // .repository.name // "") + "/commit/" + (.sha // "");
     if length == 0 then
       "_No commits authored by the authenticated user found for this range._"
     else
-      "| Repo | Commit | Author Date | Message | Links |",
+      "| Repo | Commit | Author Date | Message | Hunk review |",
       "| --- | --- | --- | --- | --- |",
       (.[] | [
         (.repository.nameWithOwner // .repository.fullName // .repository.name // ""),
-        ("[`" + ((.sha // "")[0:7]) + "`](" + codiff_commit_url + ")"),
+        ("[`" + ((.sha // "")[0:7]) + "`](" + (.url // "") + ")"),
         ((.commit.author.date // .commit.committer.date // "")[0:10]),
         ((.commit.messageHeadline // .commit.message // "" | split("\n")[0]) | gsub("\\|"; "\\|")),
-        ("[codiff](" + codiff_commit_url + ")")
+        ("`hunk show " + (.sha // "") + "`")
       ] | "| " + join(" | ") + " |")
     end
   ' "$1"

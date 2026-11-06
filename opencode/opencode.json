@@ -31,18 +31,6 @@
       ],
       "enabled": true
     },
-    "figma": {
-      "type": "remote",
-      "url": "https://mcp.figma.com/mcp",
-      "oauth": {
-        "clientId": "{env:OPENCODE_FIGMA_CLIENT_ID}",
-        "clientSecret": "{env:OPENCODE_FIGMA_CLIENT_SECRET}"
-      }
-    },
-    "linear": {
-      "type": "remote",
-      "url": "https://mcp.linear.app/mcp"
-    },
     "uidotsh": {
       "type": "remote",
       "url": "https://ui.sh/mcp?agent=opencode",

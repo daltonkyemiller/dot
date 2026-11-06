@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly CONFIG_SOURCE="$DOTFILES_DIR/nushell/config.nu"
+readonly STARSHIP_CONFIG_SOURCE="$DOTFILES_DIR/starship/starship.toml"
+readonly STARSHIP_CONFIG_TARGET="$HOME/.config/starship.toml"
+
+install_packages=false
+force=false
+
+usage() {
+  cat <<'EOF'
+Usage: ./nushell/install [--packages] [--force]
+
+Creates Nushell and Starship config symlinks to this repository. --packages
+also installs Nushell, Starship, fzf, zoxide, and eza when available through
+the current system package manager. --force backs up and replaces existing
+config files.
+EOF
+}
+
+install_system_packages() {
+  if command -v brew >/dev/null 2>&1; then
+    brew install nushell starship fzf zoxide eza
+    return
+  fi
+
+  if command -v pacman >/dev/null 2>&1; then
+    sudo pacman -S --needed nushell starship fzf zoxide eza
+    return
+  fi
+
+  printf 'No supported Nushell package manager found. Install nu, then rerun.\n' >&2
+  exit 1
+}
+
+link_starship_config() {
+  if [[ -L "$STARSHIP_CONFIG_TARGET" && "$STARSHIP_CONFIG_TARGET" -ef "$STARSHIP_CONFIG_SOURCE" ]]; then
+    return
+  fi
+
+  if [[ -e "$STARSHIP_CONFIG_TARGET" || -L "$STARSHIP_CONFIG_TARGET" ]]; then
+    if [[ "$force" != true ]]; then
+      printf '%s already exists. Re-run with --force to back it up and replace it.\n' "$STARSHIP_CONFIG_TARGET" >&2
+      exit 1
+    fi
+
+    local backup_path="${STARSHIP_CONFIG_TARGET}.before-dotfiles.$(date +%Y%m%d%H%M%S)"
+    mv "$STARSHIP_CONFIG_TARGET" "$backup_path"
+    printf 'Backed up %s to %s\n' "$STARSHIP_CONFIG_TARGET" "$backup_path"
+  fi
+
+  mkdir -p "$(dirname "$STARSHIP_CONFIG_TARGET")"
+  ln -s "$STARSHIP_CONFIG_SOURCE" "$STARSHIP_CONFIG_TARGET"
+}
+
+install_starship_integration() {
+  local autoload_directory
+  autoload_directory="$(nu -n -c '$nu.data-dir | path join "vendor/autoload"')"
+  mkdir -p "$autoload_directory"
+  starship init nu > "$autoload_directory/starship.nu"
+}
+
+link_config() {
+  local config_directory
+  config_directory="$(nu -n -c '$nu.default-config-dir')"
+  local config_target="$config_directory/config.nu"
+
+  if [[ -L "$config_target" && "$config_target" -ef "$CONFIG_SOURCE" ]]; then
+    return
+  fi
+
+  if [[ -e "$config_target" || -L "$config_target" ]]; then
+    if [[ "$force" != true ]]; then
+      printf '%s already exists. Re-run with --force to back it up and replace it.\n' "$config_target" >&2
+      exit 1
+    fi
+
+    local backup_path="${config_target}.before-dotfiles.$(date +%Y%m%d%H%M%S)"
+    mv "$config_target" "$backup_path"
+    printf 'Backed up %s to %s\n' "$config_target" "$backup_path"
+  fi
+
+  mkdir -p "$config_directory"
+  ln -s "$CONFIG_SOURCE" "$config_target"
+}
+
+while (( $# > 0 )); do
+  case "$1" in
+    --packages) install_packages=true ;;
+    --force) force=true ;;
+    --help|-h) usage; exit 0 ;;
+    *) usage >&2; exit 1 ;;
+  esac
+  shift
+done
+
+if [[ "$install_packages" == true ]]; then
+  install_system_packages
+fi
+
+command -v nu >/dev/null 2>&1 || { printf 'nu is required. Re-run with --packages.\n' >&2; exit 1; }
+command -v starship >/dev/null 2>&1 || { printf 'starship is required. Re-run with --packages.\n' >&2; exit 1; }
+link_config
+link_starship_config
+install_starship_integration
+
+printf 'Installed Nushell and Starship dotfiles. Restart your shell or run: exec nu\n'

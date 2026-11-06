@@ -1,0 +1,15 @@
+{
+  "icons": { "mode": "nerd" },
+  "components": {
+    "editor": { "enabled": true, "style": "opencode", "colorSource": "theme", "rail": "┃" },
+    "userMessages": { "enabled": true, "style": "framed", "colorSource": "theme", "rail": "┃" },
+    "toolDisplay": {
+      "enabled": true,
+      "style": "opencode",
+      "builtinRendererOverrides": { "bash": true }
+    },
+    "workingLine": { "colorSource": "theme" },
+    "selectorBorders": { "colorSource": "theme" },
+    "footer": { "style": "starship", "colorSource": "theme" }
+  }
+}

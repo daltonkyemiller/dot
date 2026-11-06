@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+printf 'Legacy compatibility entry: use ./.agents/install-skills for Pi + Amp.\n' >&2
+exec "$DOTFILES_DIR/.agents/install-skills" "$@"

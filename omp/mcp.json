@@ -1,0 +1,82 @@
+{
+  "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
+  "mcpServers": {
+    "node_repl": {
+      "type": "stdio",
+      "enabled": false,
+      "command": "${CHATGPT_APP:-/Applications/ChatGPT.app}/Contents/Resources/cua_node/bin/node_repl",
+      "env": {
+        "BROWSER_USE_AVAILABLE_BACKENDS": "chrome,iab,mcpapps",
+        "BROWSER_USE_CODEX_APP_BUILD_FLAVOR": "prod",
+        "BROWSER_USE_TINYSKY_ENABLED": "1",
+        "CODEX_CLI_PATH": "${CHATGPT_APP:-/Applications/ChatGPT.app}/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+        "CODEX_HOME": "${CODEX_HOME:-${HOME}/.codex}",
+        "NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER": "",
+        "NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME": "",
+        "NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE": "",
+        "NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS": "1000",
+        "NODE_REPL_NODE_MODULE_DIRS": "${CHATGPT_APP:-/Applications/ChatGPT.app}/Contents/Resources/cua_node/lib/node_modules",
+        "NODE_REPL_NODE_PATH": "${CHATGPT_APP:-/Applications/ChatGPT.app}/Contents/Resources/cua_node/bin/node",
+        "NODE_REPL_TRUSTED_CODE_PATHS": "${CODEX_HOME:-${HOME}/.codex}:${CHATGPT_APP:-/Applications/ChatGPT.app}/Contents/Resources/cua_node/lib/node_modules",
+        "NODE_REPL_TRUSTED_SERVICES": "{\"browser\":\"${CHATGPT_APP:-/Applications/ChatGPT.app}/Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/browser-service.mjs\",\"sky\":\"@oai/sky/service\"}",
+        "SKY_CUA_SERVICE_PATH": "${CODEX_HOME:-${HOME}/.codex}/computer-use/Codex Computer Use.app"
+      }
+    },
+    "krea": {
+      "type": "http",
+      "url": "https://api.krea.ai/mcp"
+    },
+    "visor-test-logs": {
+      "type": "stdio",
+      "enabled": false,
+      "command": "zsh",
+      "args": [
+        "+m",
+        "-lic",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN=\"$GRAFANA_TEST_TOKEN\" GRAFANA_URL=https://grafana.test.withvisor.com exec uvx mcp-grafana"
+      ]
+    },
+    "visor-prod-logs": {
+      "type": "stdio",
+      "enabled": false,
+      "command": "zsh",
+      "args": [
+        "+m",
+        "-lic",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN=\"$GRAFANA_PROD_TOKEN\" GRAFANA_URL=https://grafana.production.withvisor.com exec uvx mcp-grafana"
+      ]
+    },
+    "davinci_resolve": {
+      "type": "stdio",
+      "enabled": false,
+      "command": "${DAVINCI_RESOLVE_MCP:-/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Applications/ResolveMCP}"
+    },
+    "nucleo-icons": {
+      "type": "stdio",
+      "enabled": false,
+      "command": "node",
+      "args": [
+        "${NUCLEO_SKILLS_ROOT:-${HOME}/.nucleo/skills}/mcp/dist/index.js"
+      ],
+      "env": {
+        "NUCLEO_SKILLS_ROOT": "${NUCLEO_SKILLS_ROOT:-${HOME}/.nucleo/skills}"
+      }
+    },
+    "resolume": {
+      "type": "stdio",
+      "enabled": false,
+      "command": "${RESOLUME_MCP:-/Applications/Resolume Arena/mcp/resolume_arena_mcp_server}"
+    },
+    "superlogical": {
+      "type": "http",
+      "url": "https://www.superlogical.com/rex/community-mcp"
+    },
+    "composeio": {
+      "type": "http",
+      "url": "https://connect.composio.dev/mcp",
+      "oauth": {
+        "clientId": "client_01M5GCVKSQGP6HV0MPWH20WYFR"
+      }
+    }
+  }
+}

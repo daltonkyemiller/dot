@@ -7,12 +7,13 @@ license: Private
 metadata:
   hermes:
     tags: [caddy, public-hosting, static-sites, basic-auth]
-    related_skills: [private-web-app-deployment, tanstack-start, production-deployment-operations]
 ---
 
 # Public Site Deployment
 
 ## Boundary
+
+Activate only for an explicitly requested `*.dalton.computer` deployment or its operations. Creating a website, MDX artifact, local preview, or static build does not authorize publishing. Follow an already established project destination when publishing is requested; ask if the destination or access policy is unclear. Do not select this VPS merely because the helper exists. Confirm the actual deployment host and installed command; this Mac's bundled source is not proof of VPS readiness. Route/DNS changes and removal need the corresponding explicit authorization.
 
 Use the dedicated public Caddy container for `*.dalton.computer` routes while preserving `*.miller.tools` in a separate private Caddy container and TLS cache. The two containers share only the systemd-managed Compose lifecycle; public routes have no DNS API credentials or private artifact mounts. Each admin API uses a private Unix socket in that container's isolated tmpfs instead of a host-network TCP port. Apps bind loopback only; public Caddy alone binds the VPS public addresses on ports 80 and 443.
 

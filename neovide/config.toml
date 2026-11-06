@@ -1,0 +1,8 @@
+neovim-bin = "/Users/daltonkyemiller/.local/share/bob/nvim-bin/nvim"
+# "none" makes a borderless window with square corners; "buttonless" keeps the
+# native macOS rounded corners while hiding the traffic lights.
+frame = "buttonless"
+
+[font]
+normal = ["Berkeley Mono"]
+size = 14

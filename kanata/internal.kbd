@@ -6,8 +6,8 @@
   linux-output-device-bus-type I8042
   linux-output-device-name "kanata-internal"
 
-  macos-dev-names-exclude (
-    "Corne"
+  macos-dev-names-include (
+    "Apple Internal Keyboard / Trackpad"
   )
 )
 

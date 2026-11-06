@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+readonly OMP_VERSION="18.12.6"
+readonly AGENT_ESTIMATE_VERSION="0.8.0"
+readonly AGENT_DIRECTORY="$HOME/.omp/agent"
+
+export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
+
+force=false
+
+usage() {
+  cat <<'EOF'
+Usage: ./omp/install [--force]
+
+Installs pinned OMP and shared skills, links tracked preferences, instructions,
+global UI/UX agent, theme and Rex extension, and available MCP integrations.
+Requires Node.js 22+/npm (npx), Python 3, curl, and git.
+--force backs up conflicting configuration before replacing it.
+Credentials, sessions, caches, and unrelated configuration are left untouched.
+EOF
+}
+
+link_path() {
+  local source_path="$1"
+  local target_path="$2"
+
+  if [[ -L "$target_path" && "$target_path" -ef "$source_path" ]]; then
+    return
+  fi
+
+  if [[ -e "$target_path" || -L "$target_path" ]]; then
+    if [[ "$force" != true ]]; then
+      printf '%s already exists. Re-run with --force to back it up and replace it.\n' "$target_path" >&2
+      exit 1
+    fi
+
+    local backup_path
+    backup_path="$(mktemp -d "${target_path}.before-dotfiles.XXXXXXXX")"
+    mv "$target_path" "$backup_path/$(basename "$target_path")"
+    printf 'Backed up %s to %s\n' "$target_path" "$backup_path"
+  fi
+
+  mkdir -p "$(dirname "$target_path")"
+  ln -s "$source_path" "$target_path"
+  printf 'Linked %s -> %s\n' "$target_path" "$source_path"
+}
+
+install_omp() {
+  if command -v omp >/dev/null 2>&1 && [[ "$(omp --version)" == "omp/$OMP_VERSION" ]]; then
+    return
+  fi
+
+  (
+    installer_file="$(mktemp)"
+    trap 'rm -f "$installer_file"' EXIT
+    curl --fail --location --silent --show-error https://omp.sh/install --output "$installer_file"
+    PI_INSTALL_DIR="$HOME/.local/bin" sh "$installer_file" --binary --ref "v$OMP_VERSION"
+  )
+
+  if [[ "$(omp --version)" != "omp/$OMP_VERSION" ]]; then
+    printf 'Expected OMP %s after installation. Check your PATH.\n' "$OMP_VERSION" >&2
+    exit 1
+  fi
+}
+
+install_agent_estimate() {
+  if command -v agent-estimate >/dev/null 2>&1 &&
+    [[ "$(agent-estimate --version)" == "agent-estimate $AGENT_ESTIMATE_VERSION" ]]; then
+    return
+  fi
+
+  if ! command -v uv >/dev/null 2>&1; then
+    curl --fail --location --silent --show-error https://astral.sh/uv/install.sh | sh
+  fi
+
+  uv tool install --force "agent-estimate==$AGENT_ESTIMATE_VERSION"
+}
+
+while (( $# > 0 )); do
+  case "$1" in
+    --force) force=true ;;
+    --help|-h) usage; exit 0 ;;
+    *) usage >&2; exit 1 ;;
+  esac
+  shift
+done
+
+for dependency in node npx python3 curl git; do
+  command -v "$dependency" >/dev/null 2>&1 || {
+    printf '%s is required. Install the prerequisites or run ./bootstrap --packages.\n' "$dependency" >&2
+    exit 1
+  }
+done
+
+if (( $(node -p 'Number(process.versions.node.split(".")[0])') < 22 )); then
+  printf 'Node.js 22 or newer is required for the locked skill installer.\n' >&2
+  exit 1
+fi
+
+force_arguments=()
+if [[ "$force" == true ]]; then
+  force_arguments+=(--force)
+fi
+
+link_path "$DOTFILES_DIR/omp/config.yml" "$AGENT_DIRECTORY/config.yml"
+link_path "$DOTFILES_DIR/omp/themes/miasma.json" "$AGENT_DIRECTORY/themes/miasma.json"
+link_path "$DOTFILES_DIR/omp/extensions/rex.ts" "$AGENT_DIRECTORY/extensions/rex.ts"
+link_path "$DOTFILES_DIR/omp/agents/ui-ux-implementer.md" "$AGENT_DIRECTORY/agents/ui-ux-implementer.md"
+"$DOTFILES_DIR/.agents/install" "${force_arguments[@]}"
+install_omp
+install_agent_estimate
+"$DOTFILES_DIR/omp/install-skills"
+"$DOTFILES_DIR/omp/install-mcp" "${force_arguments[@]}"
+
+printf 'Installed OMP %s. Start a new session; run /login and /mcp reauth for your accounts.\n' "$OMP_VERSION"

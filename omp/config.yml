@@ -1,0 +1,20 @@
+modelRoles:
+  default: openai-codex/gpt-6.1-sol:high
+composer:
+  shape: box
+theme:
+  dark: miasma
+  light: light
+setupVersion: 2
+task:
+  agentModelOverrides:
+    ui-ux-implementer: anthropic/claude-opus-5-5
+dev:
+  autoqaConsent: denied
+title:
+  icons: boring
+tui:
+  titleState: false
+hideThinkingBlock: true
+claudeResets:
+  autoRedeem: "yes"

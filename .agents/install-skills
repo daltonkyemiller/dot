@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "skill-catalog.json"), "utf8"));
+
+function usage() {
+  console.log(`Usage: ./.agents/install-skills [--dry-run] [--force]
+       [--include SKILL]
+
+Links canonical skill directories from .agents/skills into $HOME/.agents/skills
+for Pi + Amp. Authored and vendored skills use the same source directory.
+Installation never fetches, updates, or modifies source files.
+--dry-run never writes. --force backs up conflicting destinations;
+identical directory copies also receive backups before migration to links.
+Unknown, selective, retired and tool-owned installed skills are left untouched.`);
+}
+
+function status(file) {
+  try {
+    return fs.lstatSync(file);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+function safeParents(target, boundary) {
+  let parent = path.dirname(target);
+  while (parent !== boundary) {
+    const entry = status(parent);
+    if (entry && (!entry.isDirectory() || entry.isSymbolicLink())) {
+      throw new Error(`Refusing non-directory or symlink ancestor: ${parent}`);
+    }
+    const next = path.dirname(parent);
+    if (next === parent) throw new Error(`Path escapes boundary: ${target}`);
+    parent = next;
+  }
+}
+
+function tree(directory) {
+  const entries = [];
+  function visit(relative) {
+    const file = path.join(directory, relative);
+    const entry = fs.lstatSync(file);
+    if (entry.isSymbolicLink()) {
+      entries.push({ relative, type: "link", value: fs.readlinkSync(file) });
+      return;
+    }
+    if (entry.isDirectory()) {
+      entries.push({ relative, type: "directory", mode: entry.mode & 0o777 });
+      for (const name of fs.readdirSync(file).sort()) visit(path.join(relative, name));
+      return;
+    }
+    if (!entry.isFile()) throw new Error(`Unsupported source entry: ${file}`);
+    entries.push({ relative, type: "file", mode: entry.mode & 0o777, value: fs.readFileSync(file) });
+  }
+  visit("");
+  return entries;
+}
+
+function identical(left, right) {
+  const a = tree(left);
+  const b = tree(right);
+  return a.length === b.length && a.every((entry, index) => {
+    const other = b[index];
+    if (entry.relative !== other.relative || entry.type !== other.type) return false;
+    if (entry.mode !== other.mode) return false;
+    if (Buffer.isBuffer(entry.value)) return entry.value.equals(other.value);
+    return entry.value === other.value;
+  });
+}
+
+function diagnose(directory, selected, label) {
+  if (!status(directory)) return;
+  for (const name of fs.readdirSync(directory).sort()) {
+    const file = path.join(directory, name);
+    if (status(file)?.isSymbolicLink() && !fs.existsSync(file)) {
+      console.log(`Broken link (${label}, preserved): ${file}`);
+    } else if (label === "Claude" && selected.has(name)) {
+      console.log(`Duplicate catalog (unmanaged Claude copy, preserved): ${file}`);
+    } else if (!selected.has(name)) {
+      console.log(`Unmanaged (${label}, preserved): ${file}`);
+    }
+  }
+}
+
+function main() {
+  let isDryRun = false;
+  let hasForce = false;
+  const included = new Set();
+  const args = process.argv.slice(2);
+  for (let index = 0; index < args.length; index++) {
+    const argument = args[index];
+    if (argument === "--help" || argument === "-h") return usage();
+    if (argument === "--dry-run") isDryRun = true;
+    else if (argument === "--force") hasForce = true;
+    else if (argument === "--include" && Object.hasOwn(catalog.selective, args[index + 1])) {
+      included.add(args[++index]);
+    } else throw new Error(`Unknown or incomplete argument: ${argument}`);
+  }
+  if (!process.env.HOME) throw new Error("HOME must be set explicitly.");
+  const home = path.resolve(process.env.HOME);
+  const destination = path.join(home, ".agents/skills");
+  safeParents(path.join(destination, "entry"), home);
+  const localRoot = path.join(root, catalog.local.directory);
+  const localNames = fs.readdirSync(localRoot).sort().filter(name => {
+    const source = path.join(localRoot, name);
+    if (!status(source).isDirectory()) return false;
+    if (Object.hasOwn(catalog.selective, name) && !included.has(name)) {
+      console.log(`Selective (not installed or removed): ${name}: ${catalog.selective[name]}`);
+      return false;
+    }
+    return fs.existsSync(path.join(source, "SKILL.md"));
+  });
+  const skills = localNames.map(name => ({ name, source: path.join(localRoot, name) }));
+  const selected = new Set(skills.map(skill => skill.name));
+  const targetDirectory = fs.existsSync(destination) ? fs.realpathSync(destination) : destination;
+  for (const skill of skills) {
+    const source = fs.existsSync(skill.source) ? fs.realpathSync(skill.source) : skill.source;
+    for (const name of selected) {
+      const target = path.join(targetDirectory, name);
+      if (source === target || source.startsWith(target + path.sep) || target.startsWith(source + path.sep)) {
+        throw new Error(`Source and destination overlap: ${source} and ${target}; refusing to move a canonical source.`);
+      }
+    }
+  }
+  diagnose(destination, selected, "shared");
+  diagnose(path.join(home, ".claude/skills"), selected, "Claude");
+  const plans = [];
+  for (const skill of skills) {
+    const target = path.join(destination, skill.name);
+    const existing = status(target);
+    if (existing?.isSymbolicLink() && path.resolve(path.dirname(target), fs.readlinkSync(target)) === skill.source) {
+      console.log(`Already linked: ${skill.name}`);
+      continue;
+    }
+    const isMatchingCopy = existing?.isDirectory() && identical(target, skill.source);
+    if (existing && !isMatchingCopy && !hasForce) {
+      throw new Error(`Conflict: ${target}. Use --force to back up and replace; no changes made.`);
+    }
+    plans.push({ ...skill, target, hasBackup: Boolean(existing) });
+    console.log(`${isDryRun ? "Would link" : "Plan link"}: ${target} -> ${skill.source}${existing ? "; backup first" : ""}`);
+  }
+  if (isDryRun) return;
+  for (const plan of plans) {
+    safeParents(plan.target, home);
+    fs.mkdirSync(destination, { recursive: true });
+    if (plan.hasBackup) {
+      const backup = fs.mkdtempSync(path.join(home, ".agents", `${plan.name}.before-dotfiles-`));
+      fs.renameSync(plan.target, path.join(backup, plan.name));
+      console.log(`Backed up ${plan.target} to ${backup}`);
+    }
+    fs.symlinkSync(plan.source, plan.target);
+  }
+  console.log("Installed shared skills for Pi + Amp. Unknown and tool-owned skills were not changed.");
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}

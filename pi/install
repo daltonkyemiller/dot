@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+readonly AGENT_DIRECTORY="$HOME/.pi/agent"
+
+export PATH="$HOME/.local/bin:$PATH"
+
+force=false
+skip_update=false
+
+usage() {
+  cat <<'EOF'
+Usage: ./pi/install [--force] [--skip-update]
+
+Links shared agent instructions, the engineering workflow, tracked Pi settings,
+Zentui UI configuration, and Pi themes, then installs the packages declared in
+settings.json. Requires pi on PATH.
+--force backs up conflicting configuration before replacing it.
+--skip-update only links local configuration; no package update is run.
+Install the shared skill catalog separately with ./.agents/install-skills.
+Credentials, sessions, caches, and tool-managed extensions are left untouched.
+EOF
+}
+
+link_path() {
+  local source_path="$1"
+  local target_path="$2"
+
+  if [[ -L "$target_path" && "$target_path" -ef "$source_path" ]]; then
+    return
+  fi
+
+  if [[ -e "$target_path" || -L "$target_path" ]]; then
+    if [[ "$force" != true ]]; then
+      printf '%s already exists. Re-run with --force to back it up and replace it.\n' "$target_path" >&2
+      exit 1
+    fi
+
+    local backup_path
+    backup_path="$(mktemp -d "${target_path}.before-dotfiles.XXXXXXXX")"
+    mv "$target_path" "$backup_path/$(basename "$target_path")"
+    printf 'Backed up %s to %s\n' "$target_path" "$backup_path"
+  fi
+
+  mkdir -p "$(dirname "$target_path")"
+  ln -s "$source_path" "$target_path"
+  printf 'Linked %s -> %s\n' "$target_path" "$source_path"
+}
+
+while (( $# > 0 )); do
+  case "$1" in
+    --force) force=true ;;
+    --skip-update) skip_update=true ;;
+    --help|-h) usage; exit 0 ;;
+    *) usage >&2; exit 1 ;;
+  esac
+  shift
+done
+
+command -v pi >/dev/null 2>&1 || {
+  printf 'pi is required. Install it from https://pi.dev, then rerun.\n' >&2
+  exit 1
+}
+
+if [[ "$force" == true ]]; then
+  bash "$DOTFILES_DIR/.agents/install" --force
+else
+  bash "$DOTFILES_DIR/.agents/install"
+fi
+
+link_path "$DOTFILES_DIR/AGENTS.md" "$AGENT_DIRECTORY/AGENTS.md"
+link_path "$DOTFILES_DIR/.agents/agents/designer.md" "$AGENT_DIRECTORY/agents/designer.md"
+link_path "$DOTFILES_DIR/pi/extensions/engineering-harness.ts" "$AGENT_DIRECTORY/extensions/engineering-harness.ts"
+link_path "$DOTFILES_DIR/pi/prompts/review-loop.md" "$AGENT_DIRECTORY/prompts/review-loop.md"
+link_path "$DOTFILES_DIR/pi/settings.json" "$AGENT_DIRECTORY/settings.json"
+link_path "$DOTFILES_DIR/pi/zentui.json" "$AGENT_DIRECTORY/zentui.json"
+link_path "$DOTFILES_DIR/pi/themes/miasma.json" "$AGENT_DIRECTORY/themes/miasma.json"
+link_path "$DOTFILES_DIR/pi/themes/grok.json" "$AGENT_DIRECTORY/themes/grok.json"
+link_path "$DOTFILES_DIR/pi/extensions/autocomplete-above.ts" "$AGENT_DIRECTORY/extensions/autocomplete-above.ts"
+link_path "$DOTFILES_DIR/pi/extensions/rex-agent-fork.ts" "$AGENT_DIRECTORY/extensions/rex-agent-fork.ts"
+link_path "$DOTFILES_DIR/pi/extensions/rex-ask-user-status.ts" "$AGENT_DIRECTORY/extensions/rex-ask-user-status.ts"
+link_path "$DOTFILES_DIR/pi/extensions/ask-user-backdrop.ts" "$AGENT_DIRECTORY/extensions/ask-user-backdrop.ts"
+link_path "$DOTFILES_DIR/pi/extensions/image-lightbox.ts" "$AGENT_DIRECTORY/extensions/image-lightbox.ts"
+if [[ "$skip_update" != true ]]; then
+  pi update --extensions
+fi
+
+printf 'Installed Pi configuration. Start a new session; type $ to mention a skill.\n'

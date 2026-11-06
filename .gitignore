@@ -10,3 +10,9 @@ icons
 
 # Host-specific zsh settings belong outside the tracked configuration.
 zsh/zshrc.local
+
+omp/*.local.*
+omp/config.yml.lock
+
+# Built from the shared source by amp/install; never edit this packaged view.
+/amp/plugins/harness/skills/working-with-evidence/

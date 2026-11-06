@@ -1,11 +1,11 @@
 ---
 name: mdx-sites
-description: Create, revise, preview, build, and publish local MDX sites, visual plans, implementation proposals, diagrams, and shareable HTML artifacts with mdx-preview. Use when an agent should write a durable MDX artifact instead of an inline plan, needs component-backed visual documentation, needs to preview or export an MDX site, or needs to publish a static artifact through Here Now.
+description: Creates, revises, previews, and builds local MDX sites, visual plans, implementation proposals, diagrams, and static HTML exports with mdx-preview. Use for requested durable MDX artifacts, component-backed documentation, previews, or local static builds; publication is a separate explicitly authorized action.
 ---
 
 # MDX Sites
 
-Create durable source artifacts, not chat-only plans. Keep plan content in local MDX and use the project component registry before inventing layout markup.
+Use MDX when a durable component-backed artifact is requested or appropriate; do not turn every chat plan into a site. Keep its source local and use the project component registry before inventing layout markup. Building or previewing a site does not imply publication.
 
 ## Workflow
 
@@ -20,7 +20,7 @@ Create durable source artifacts, not chat-only plans. Keep plan content in local
 4. Write `index.mdx`. Use MDX imports and exports at the top level. Export local React components rather than declaring bare functions. For a substantial plan, write a short summary, then a `TableOfContents` before the first main section. Give every TOC item and matching heading the same stable `id`.
 5. Preview with `mdx-preview serve plans/<slug> --open`.
 6. Build a shareable static directory with `mdx-preview build plans/<slug> --out dist/<slug>`.
-7. Publish only when asked, using `mdx-preview publish plans/<slug> --out dist/<slug>`. This reads `HERENOW_API_KEY` when present; otherwise it creates a 24-hour anonymous site and prints its claim URL.
+7. Stop at the local build unless publication is explicitly requested. For an authorized publish, follow the established project destination and access policy; ask if unclear. Use `public-site-deployment` only for an explicit `*.dalton.computer` destination. Do not run `mdx-preview publish` or choose an anonymous hosting service as a default export step.
 
 ## Component registry
 
@@ -54,4 +54,4 @@ Add a `description`, `when`, props, and an example to the project's own agent in
 - Build a static directory as the canonical export. Use `--single-file` only when a recipient explicitly needs one HTML file.
 - Keep theme overrides token-based. For a site-wide default, add `theme: "./theme.css"` to the nearest `mdx-preview.config.mjs`; every Document below that config inherits it. For one Document only, import a neighboring stylesheet from its MDX, such as `import "./article.css"`. The local import loads after the site theme and overrides it.
 - Define light values in `:root`, explicit dark values in `:root[data-theme="dark"]`, and system-dark values in `prefers-color-scheme` so the viewer controls remain meaningful. Override the full surface set used by the artifact—at least `--background`, `--foreground`, `--card`, `--border`, `--muted`, and `--primary`—rather than changing one accent token in isolation.
-- Do not publish private material without explicit approval. Keep `.herenow/` out of source control.
+- Do not publish private material without explicit approval. Keep any existing hosting credentials, claim URLs, and deployment state out of source control; removing a publishing skill does not revoke or delete already published sites.

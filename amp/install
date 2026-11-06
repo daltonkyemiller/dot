@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+readonly SOURCE_PATH="$DOTFILES_DIR/amp/plugins"
+readonly TARGET_PATH="${XDG_CONFIG_HOME:-$HOME/.config}/amp/plugins"
+readonly GUIDANCE_PATH="$HOME/.config/amp/AGENTS.md"
+readonly SETTINGS_PATH="${XDG_CONFIG_HOME:-$HOME/.config}/amp/settings.json"
+
+if [[ "${1:-}" == '--help' || "${1:-}" == '-h' ]]; then
+  printf 'Usage: ./amp/install\nLinks Amp settings, global guidance, shared instructions, and plugins from dotfiles; never publishes.\n'
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  printf 'Usage: ./amp/install\n' >&2
+  exit 1
+fi
+
+if [[ -e "$TARGET_PATH" || -L "$TARGET_PATH" ]]; then
+  if [[ ! -L "$TARGET_PATH" || ! "$TARGET_PATH" -ef "$SOURCE_PATH" ]]; then
+    printf 'Refusing to replace existing plugins directory: %s\n' "$TARGET_PATH" >&2
+    exit 1
+  fi
+fi
+
+if [[ -e "$GUIDANCE_PATH" || -L "$GUIDANCE_PATH" ]]; then
+  if [[ ! -L "$GUIDANCE_PATH" || ! "$GUIDANCE_PATH" -ef "$DOTFILES_DIR/AGENTS.md" ]]; then
+    printf 'Refusing to replace existing Amp guidance: %s\n' "$GUIDANCE_PATH" >&2
+    exit 1
+  fi
+fi
+
+if [[ -e "$SETTINGS_PATH" || -L "$SETTINGS_PATH" ]]; then
+  if [[ ! -L "$SETTINGS_PATH" || ! "$SETTINGS_PATH" -ef "$DOTFILES_DIR/amp/settings.json" ]]; then
+    printf 'Refusing to replace existing Amp settings: %s\n' "$SETTINGS_PATH" >&2
+    exit 1
+  fi
+fi
+
+"$DOTFILES_DIR/.agents/install"
+python3 "$DOTFILES_DIR/.agents/build-release.py" --local-plugin
+
+mkdir -p "$(dirname "$TARGET_PATH")" "$(dirname "$GUIDANCE_PATH")"
+if [[ ! -L "$TARGET_PATH" ]]; then
+  ln -s "$SOURCE_PATH" "$TARGET_PATH"
+fi
+
+if [[ ! -L "$GUIDANCE_PATH" ]]; then
+  ln -s "$DOTFILES_DIR/AGENTS.md" "$GUIDANCE_PATH"
+fi
+
+if [[ ! -L "$SETTINGS_PATH" ]]; then
+  ln -s "$DOTFILES_DIR/amp/settings.json" "$SETTINGS_PATH"
+fi
+
+printf 'Linked %s -> %s\n' "$SETTINGS_PATH" "$DOTFILES_DIR/amp/settings.json"
+printf 'Linked %s -> %s\n' "$GUIDANCE_PATH" "$DOTFILES_DIR/AGENTS.md"
+printf 'Linked %s -> %s\n' "$TARGET_PATH" "$SOURCE_PATH"
+printf 'Start a new local Amp session to load global guidance and the plugin; plugins: reload refreshes only the plugin in an existing session.\n'

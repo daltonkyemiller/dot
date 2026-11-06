@@ -1,6 +1,6 @@
-# AeroSpace config — mirrors the Hyprland setup (Cmd = Super):
-#   focus  cmd+hjkl · move/swap  cmd+alt+hjkl · resize  cmd+shift+hjkl
-#   workspaces  cmd+1-9 / cmd+shift+1-9
+# AeroSpace keymaps mirror dinky/dinky.toml (Option = alt):
+#   focus  alt+hjkl · move  alt+shift+hjkl · resize  alt+ctrl+hjkl
+#   workspaces  alt+1-9 / alt+shift+1-9
 
 after-login-command = []
 after-startup-command = []
@@ -17,8 +17,6 @@ default-root-container-orientation = 'auto'
 # Warp mouse to the focused monitor (parity with OmniWM's mouseWarp)
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
-# If a cmd-h ever slips through and hides an app, bring it back automatically
-automatically-unhide-macos-hidden-apps = true
 
 [key-mapping]
     preset = 'qwerty'
@@ -32,91 +30,126 @@ automatically-unhide-macos-hidden-apps = true
     outer.top =        5
     outer.right =      20
 
-# Emoji workspaces live on the secondary monitor (OmniWM parity), rest on main
+# Per-monitor numbered workspaces (see scripts/aerospace-workspace.sh):
+#   plain numbers  -> main physical monitor (LC49G95T)
+#   i-prefixed     -> Sidecar display (Sidecar Display (AirPlay))
+#   s-prefixed     -> Sunshine/Moonlight virtual display (Sunshine iPad)
+# Monitor names discovered via `aerospace list-monitors`; IDs are not stable.
 [workspace-to-monitor-force-assignment]
-    6 = ['secondary', 'main']
-    7 = ['secondary', 'main']
+    1 = ['LC49G95T', 'main']
+    2 = ['LC49G95T', 'main']
+    3 = ['LC49G95T', 'main']
+    4 = ['LC49G95T', 'main']
+    5 = ['LC49G95T', 'main']
+    6 = ['LC49G95T', 'main']
+    7 = ['LC49G95T', 'main']
+    8 = ['LC49G95T', 'main']
+    9 = ['LC49G95T', 'main']
+    i1 = '^Sidecar Display \(AirPlay\)$'
+    i2 = '^Sidecar Display \(AirPlay\)$'
+    i3 = '^Sidecar Display \(AirPlay\)$'
+    i4 = '^Sidecar Display \(AirPlay\)$'
+    i5 = '^Sidecar Display \(AirPlay\)$'
+    i6 = '^Sidecar Display \(AirPlay\)$'
+    i7 = '^Sidecar Display \(AirPlay\)$'
+    i8 = '^Sidecar Display \(AirPlay\)$'
+    i9 = '^Sidecar Display \(AirPlay\)$'
+    s1 = '^Sunshine iPad$'
+    s2 = '^Sunshine iPad$'
+    s3 = '^Sunshine iPad$'
+    s4 = '^Sunshine iPad$'
+    s5 = '^Sunshine iPad$'
+    s6 = '^Sunshine iPad$'
+    s7 = '^Sunshine iPad$'
+    s8 = '^Sunshine iPad$'
+    s9 = '^Sunshine iPad$'
+
+# Float the nvim prompt editor opened by scripts/t3-edit-prompt.sh.
+[[on-window-detected]]
+    if.app-id = 'com.mitchellh.ghostty'
+    if.window-title-regex-substring = '^t3-prompt$'
+    run = 'layout floating'
 
 [mode.main.binding]
 
-    # Layouts: cmd-m toggles tiles/accordion (was Super+M master/dwindle toggle)
-    cmd-m = 'layout tiles accordion'
+    # Kanata sends this for ctrl+g in T3 Code: edit the composer prompt in nvim.
+    ctrl-alt-cmd-shift-g = 'exec-and-forget ~/dev/dot/scripts/t3-edit-prompt.sh'
+
+    # Layouts: alt-m toggles tiles/accordion
+    alt-m = 'layout tiles accordion'
     alt-slash = 'layout tiles horizontal vertical'
     alt-comma = 'layout accordion horizontal vertical'
 
-    # Focus: cmd + hjkl
-    cmd-h = 'focus left'
-    cmd-j = 'focus down'
-    cmd-k = 'focus up'
-    cmd-l = 'focus right'
+    # Focus: alt + hjkl
+    alt-h = 'focus left'
+    alt-j = 'focus down'
+    alt-k = 'focus up'
+    alt-l = 'focus right'
 
-    # Move/swap window: cmd + alt + hjkl (hyprland movewindow / omniwm swap)
-    cmd-alt-h = 'move left'
-    cmd-alt-j = 'move down'
-    cmd-alt-k = 'move up'
-    cmd-alt-l = 'move right'
+    # Move window: alt + shift + hjkl
+    alt-shift-h = 'move left'
+    alt-shift-j = 'move down'
+    alt-shift-k = 'move up'
+    alt-shift-l = 'move right'
 
-    # Resize: hyprland resizeactive semantics — the delta moves the window's
-    # controlling edge in the pressed direction (h grows a rightmost window,
-    # shrinks others, etc.). Needs the script: aerospace's native resize is
-    # magnitude-only and its CLI exposes no window geometry.
-    cmd-shift-h = 'exec-and-forget ~/dev/dot/scripts/wm-resize-dir.sh left'
-    cmd-shift-j = 'exec-and-forget ~/dev/dot/scripts/wm-resize-dir.sh down'
-    cmd-shift-k = 'exec-and-forget ~/dev/dot/scripts/wm-resize-dir.sh up'
-    cmd-shift-l = 'exec-and-forget ~/dev/dot/scripts/wm-resize-dir.sh right'
+    # Resize: fixed-axis 50-point steps, matching Dinky
+    alt-ctrl-h = 'resize width -50'
+    alt-ctrl-j = 'resize height +50'
+    alt-ctrl-k = 'resize height -50'
+    alt-ctrl-l = 'resize width +50'
 
     # Coarse fallback resize:
     alt-minus = 'resize smart -50'
     alt-equal = 'resize smart +50'
 
-    # Fullscreen (OmniWM parity: Option+Return)
+    # Fullscreen
+    alt-f = 'fullscreen'
     alt-enter = 'fullscreen'
 
-    # Workspaces: cmd + [1-9]
-    cmd-1 = 'workspace 1'
-    cmd-2 = 'workspace 2'
-    cmd-3 = 'workspace 3'
-    cmd-4 = 'workspace 4'
-    cmd-5 = 'workspace 5'
-    cmd-6 = 'workspace 6'
-    cmd-7 = 'workspace 7'
-    cmd-8 = 'workspace 8'
-    cmd-9 = 'workspace 9'
+    # Workspaces: alt + [1-9], retaining AeroSpace's monitor-local routing
+    ctrl-left = 'workspace prev'
+    ctrl-right = 'workspace next'
+    alt-1 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 1'
+    alt-2 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 2'
+    alt-3 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 3'
+    alt-4 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 4'
+    alt-5 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 5'
+    alt-6 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 6'
+    alt-7 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 7'
+    alt-8 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 8'
+    alt-9 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 9'
 
-    # Move window to workspace: cmd + shift + [1-9]
-    cmd-shift-1 = 'move-node-to-workspace 1 --focus-follows-window'
-    cmd-shift-2 = 'move-node-to-workspace 2 --focus-follows-window'
-    cmd-shift-3 = 'move-node-to-workspace 3 --focus-follows-window'
-    cmd-shift-4 = 'move-node-to-workspace 4 --focus-follows-window'
-    cmd-shift-5 = 'move-node-to-workspace 5 --focus-follows-window'
-    cmd-shift-6 = 'move-node-to-workspace 6 --focus-follows-window'
-    cmd-shift-7 = 'move-node-to-workspace 7 --focus-follows-window'
-    cmd-shift-8 = 'move-node-to-workspace 8 --focus-follows-window'
-    cmd-shift-9 = 'move-node-to-workspace 9 --focus-follows-window'
+    alt-ctrl-1 = 'focus-monitor 1'
+    alt-ctrl-2 = 'focus-monitor 2'
+    alt-ctrl-3 = 'focus-monitor 3'
+    alt-shift-n = 'move-node-to-monitor --wrap-around next'
 
-    # Float toggle (hyprland Super+Shift+F)
-    cmd-shift-f = 'layout floating tiling'
+    # Move window to workspace: alt + shift + [1-9], also monitor-local
+    alt-shift-1 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 1 --move'
+    alt-shift-2 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 2 --move'
+    alt-shift-3 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 3 --move'
+    alt-shift-4 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 4 --move'
+    alt-shift-5 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 5 --move'
+    alt-shift-6 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 6 --move'
+    alt-shift-7 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 7 --move'
+    alt-shift-8 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 8 --move'
+    alt-shift-9 = 'exec-and-forget ~/dev/dot/scripts/aerospace-workspace.sh 9 --move'
 
-    # Workspace back-and-forth on alt-tab (kept from old config / OmniWM)
+    # Float toggle
+    alt-shift-f = 'layout floating tiling'
+
+    # Workspace back-and-forth
     alt-tab = 'workspace-back-and-forth'
-    alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
 
-    # Swallow cmd-shift-q so a missed cmd-shift-[digit] can't trigger macOS logout
-    cmd-shift-q = []
-
-    cmd-shift-semicolon = 'mode service'
+    alt-shift-semicolon = 'mode service'
 
 [mode.service.binding]
     esc = ['reload-config', 'mode main']
     r = ['flatten-workspace-tree', 'mode main'] # reset layout
     f = ['layout floating tiling', 'mode main']
-    backspace = ['close-all-windows-but-current', 'mode main']
+    b = ['balance-sizes', 'mode main']
 
     alt-shift-h = ['join-with left', 'mode main']
     alt-shift-j = ['join-with down', 'mode main']
     alt-shift-k = ['join-with up', 'mode main']
     alt-shift-l = ['join-with right', 'mode main']
-
-    down = 'volume down'
-    up = 'volume up'
-    shift-down = ['volume set 0', 'mode main']

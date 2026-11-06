@@ -1,0 +1,86 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "lastChangelogVersion": "1.5.0",
+  "theme": "grok",
+  "quietStartup": true,
+  "packages": [
+    "npm:pi-web-access",
+    "npm:@roodriigoooo/pi-hunk",
+    "npm:pi-session-move",
+    "npm:@zigai/pi-mention-skill@0.11.0",
+    "npm:pi-claude-bridge",
+    {
+      "source": "npm:pi-subagents",
+      "prompts": ["-prompts/review-loop.md"]
+    },
+    "npm:@heyhuynhgiabuu/pi-pretty",
+    "npm:pi-open-tui",
+    "npm:pi-memory",
+    "npm:pi-ask-user",
+    "npm:pi-openai-fast-mode",
+    "npm:pi-inspector"
+  ],
+  "defaultProvider": "openai",
+  "defaultModel": "gpt-6.1-sol",
+  "defaultThinkingLevel": "medium",
+  "hideThinkingBlock": true,
+  "subagents": {
+    "defaultModel": "openai/gpt-6.1-sol",
+    "agentOverrides": {
+      "scout": {
+        "model": "claude-bridge/claude-haiku-5-5",
+        "thinking": "low"
+      },
+      "worker": {
+        "model": "openai/gpt-6.1-sol",
+        "thinking": "high"
+      },
+      "delegate": {
+        "model": "claude-bridge/claude-sonnet-5-5",
+        "thinking": "medium"
+      },
+      "researcher": {
+        "model": "claude-bridge/claude-sonnet-5-5",
+        "thinking": "medium"
+      },
+      "evidence-auditor": {
+        "model": "openai/gpt-6.1-sol",
+        "thinking": "high"
+      },
+      "reviewer": {
+        "model": "claude-bridge/claude-opus-5-5",
+        "thinking": "high"
+      },
+      "designer": {
+        "model": "claude-bridge/claude-opus-5-5",
+        "thinking": "high"
+      },
+      "oracle": {
+        "model": "openai/gpt-6-astra",
+        "thinking": "high"
+      },
+      "claude-code": {
+        "model": "claude-opus-5-5",
+        "thinking": "high"
+      },
+      "claude-code-writer": {
+        "model": "claude-sonnet-5-5",
+        "thinking": "medium"
+      }
+    },
+    "agentExcludeDirs": [
+      "~/.agents/skills",
+      "~/dev/dot/.agents/skills"
+    ]
+  },
+  "extensions": [
+    "+builtin:mcp"
+  ],
+  "deviceId": "8fc86d26-15cb-471e-839f-9a97792c4555",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.46.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.84.0",
+    "{\"source\":\"npm:@heyhuynhgiabuu/pi-pretty\",\"scope\":\"user\"}": "0.9.0",
+    "{\"source\":\"npm:pi-memory\",\"scope\":\"user\"}": "0.4.2"
+  }
+}

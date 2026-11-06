@@ -15,6 +15,7 @@ green = "#5f875f"
 mauve = "#685742"
 
 [ui]
+sidebar_collapsed_mode = "compact"
 mouse_capture = true
 copy_on_select = true
 pane_borders = true
@@ -50,7 +51,7 @@ copy_mode = "prefix+["
 edit_scrollback = "prefix+enter"
 # General tmux muscle memory
 reload_config = "prefix+shift+r"
-settings = "prefix+shift+s"
+# settings = "prefix+shift+s"
 toggle_sidebar = ["prefix+t", "prefix+b"]
 
 [[keys.command]]
@@ -74,6 +75,12 @@ command = "$HOME/dev/herdr-plugin-switchboard/bin/herdr-switchboard picker"
 description = "start a new agent"
 width = "48%"
 height = 12
+
+[[keys.command]]
+key = "alt+@"
+type = "shell"
+command = "$HOME/dev/herdr-plugin-switchboard/bin/herdr-switchboard mention"
+description = "attach files to the focused agent"
 
 [[keys.command]]
 key = "alt+h"
@@ -113,3 +120,26 @@ resume_agents_on_restore = true
 
 [experimental]
 pane_history = true
+
+# BEGIN jhochenbaum.hunkdiff — managed by `setup-keys`; edit via the plugin, not by hand
+[[keys.command]]
+key = "prefix+shift+h"
+type = "plugin_action"
+command = "jhochenbaum.hunkdiff.review"
+description = "hunk: review changes"
+
+[[keys.command]]
+key = "prefix+shift+s"
+type = "plugin_action"
+command = "jhochenbaum.hunkdiff.send-review"
+description = "hunk: send review to agent"
+
+[[keys.command]]
+key = "prefix+shift+a"
+type = "plugin_action"
+command = "jhochenbaum.hunkdiff.review:staged"
+description = "hunk: review staged changes"
+# END jhochenbaum.hunkdiff
+
+[update]
+channel = "preview"

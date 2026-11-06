@@ -1,0 +1,238 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+
+force=false
+
+usage() {
+  cat <<'EOF'
+Usage: ./omp/install-mcp [--force]
+
+Installs portable MCP definitions into ~/.omp/agent/mcp.json, enabling optional
+servers only when their local prerequisites are available. Preserves unrelated
+servers and local OAuth credentials. --force backs up conflicting configuration
+before replacing managed definitions. Requires Python 3.
+EOF
+}
+
+while (( $# > 0 )); do
+  case "$1" in
+    --force) force=true ;;
+    --help|-h) usage; exit 0 ;;
+    *) usage >&2; exit 1 ;;
+  esac
+  shift
+done
+
+command -v python3 >/dev/null 2>&1 || { printf 'python3 is required to install MCP definitions.\n' >&2; exit 1; }
+
+python3 - "$DOTFILES_DIR/omp/mcp.json" "$HOME/.omp/agent" "$force" <<'PY'
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+source = Path(sys.argv[1])
+agent_dir = Path(sys.argv[2])
+force = sys.argv[3] == "true"
+target = agent_dir / "mcp.json"
+state_path = agent_dir / ".mcp.dotfiles-state.json"
+placeholder = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^{}]*))?\}")
+
+
+def expand(value):
+    if isinstance(value, dict):
+        return {key: expand(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [expand(item) for item in value]
+    if not isinstance(value, str):
+        return value
+    while True:
+        expanded = placeholder.sub(
+            lambda match: os.environ.get(match[1]) or match[2] or match[0], value
+        )
+        if expanded == value:
+            return expanded
+        value = expanded
+
+
+def fingerprint(server):
+    definition = {key: value for key, value in server.items() if key != "auth"}
+    return hashlib.sha256(
+        json.dumps(definition, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def executable(value):
+    return shutil.which(expand(value)) is not None
+
+
+def shell_has(zsh, expression):
+    try:
+        return subprocess.run(
+            [zsh, "+m", "-lic", expression],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+            check=False,
+        ).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def write_json(path, value):
+    descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=agent_dir)
+    try:
+        with os.fdopen(descriptor, "w") as output:
+            json.dump(value, output, indent=2)
+            output.write("\n")
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+with source.open() as input_file:
+    portable = expand(json.load(input_file))
+servers = portable["mcpServers"]
+
+for name, server in servers.items():
+    if server["type"] != "stdio":
+        continue
+
+    missing = []
+    if not executable(server["command"]):
+        missing.append(f"executable {expand(server['command'])}")
+
+    if name == "node_repl":
+        environment = server["env"]
+        for key in ("CODEX_CLI_PATH", "NODE_REPL_NODE_PATH"):
+            if not executable(environment[key]):
+                missing.append(f"executable {expand(environment[key])}")
+        for path in (
+            expand(environment["NODE_REPL_NODE_MODULE_DIRS"]) + "/@oai/sky/package.json",
+            expand(environment["SKY_CUA_SERVICE_PATH"]),
+        ):
+            if not Path(path).exists():
+                missing.append(f"asset {path}")
+        trusted_services = json.loads(environment["NODE_REPL_TRUSTED_SERVICES"])
+        browser_service = expand(trusted_services["browser"])
+        if not Path(browser_service).is_file():
+            missing.append(f"browser service {browser_service}")
+        app = Path(os.environ.get("CHATGPT_APP") or "/Applications/ChatGPT.app")
+        info_path = app / "Contents/Info.plist"
+        if info_path.is_file():
+            try:
+                with info_path.open("rb") as input_file:
+                    app_version = plistlib.load(input_file).get("CFBundleShortVersionString")
+            except (plistlib.InvalidFileException, ValueError):
+                app_version = None
+            if isinstance(app_version, str) and app_version:
+                environment["BROWSER_USE_CODEX_APP_VERSION"] = app_version
+            else:
+                missing.append(f"CFBundleShortVersionString in {info_path}")
+        else:
+            missing.append(f"application metadata {info_path}")
+
+    if name == "nucleo-icons":
+        entrypoint = expand(server["args"][0])
+        if not Path(entrypoint).is_file():
+            missing.append(f"licensed Nucleo MCP asset {entrypoint}")
+
+    if name in ("visor-test-logs", "visor-prod-logs") and not missing:
+        token_name = "GRAFANA_TEST_TOKEN" if name == "visor-test-logs" else "GRAFANA_PROD_TOKEN"
+        zsh = shutil.which(server["command"])
+        if not shell_has(zsh, "command -v uvx >/dev/null 2>&1"):
+            missing.append("uvx available in zsh -lic (or a login shell completing within 15 seconds)")
+        if not shell_has(zsh, f'[[ -n "${{{token_name}:-}}" ]]'):
+            missing.append(f"nonempty {token_name} in zsh -lic (or a login shell completing within 15 seconds)")
+
+    server["enabled"] = not missing
+    if missing:
+        print(f"Skipped {name}: requires " + "; ".join(missing))
+    else:
+        print(f"Available {name}")
+
+try:
+    if target.exists():
+        with target.open() as input_file:
+            existing = json.load(input_file)
+    else:
+        existing = {}
+    if not isinstance(existing, dict) or not isinstance(existing.get("mcpServers", {}), dict):
+        raise ValueError("expected a JSON object with an mcpServers object")
+    if state_path.exists():
+        with state_path.open() as input_file:
+            installed = json.load(input_file)
+        if not isinstance(installed, dict) or any(
+            not isinstance(name, str) or not isinstance(digest, str)
+            for name, digest in installed.items()
+        ):
+            raise ValueError(f"invalid installer state in {state_path}")
+    else:
+        installed = {}
+except (OSError, ValueError) as error:
+    sys.exit(f"Cannot safely merge {target}: {error}. Existing files were not changed.")
+
+current_servers = existing.get("mcpServers", {})
+conflicts = []
+for name, server in servers.items():
+    if name not in current_servers:
+        continue
+    current = current_servers[name]
+    if not isinstance(current, dict):
+        conflicts.append(name)
+        continue
+    current_digest = fingerprint(current)
+    if current_digest not in (fingerprint(server), installed.get(name)):
+        conflicts.append(name)
+
+if target.is_symlink() and not target.exists():
+    conflicts.append("broken mcp.json symlink")
+if conflicts and not force:
+    sys.exit(
+        f"{target} has conflicting definitions: {', '.join(conflicts)}. "
+        "Re-run with --force to back it up and replace managed definitions."
+    )
+
+merged = copy.deepcopy(existing)
+merged.setdefault("$schema", portable["$schema"])
+merged.setdefault("mcpServers", {})
+for name, server in servers.items():
+    previous = current_servers.get(name)
+    if (
+        isinstance(previous, dict)
+        and "auth" in previous
+        and previous.get("url") == server.get("url")
+    ):
+        server["auth"] = previous["auth"]
+    merged["mcpServers"][name] = server
+
+agent_dir.mkdir(parents=True, exist_ok=True)
+if conflicts:
+    backup = Path(tempfile.mkdtemp(prefix="mcp.json.before-dotfiles.", dir=agent_dir))
+    shutil.copy2(target, backup / target.name, follow_symlinks=False)
+    print(f"Backed up {target} to {backup}")
+
+if merged != existing or target.is_symlink() or not target.exists():
+    write_json(target, merged)
+    print(f"Installed {target}")
+else:
+    print(f"Already installed {target}")
+
+state = {name: fingerprint(server) for name, server in servers.items()}
+if state != installed or not state_path.exists():
+    write_json(state_path, state)
+
+print("HTTP servers may require /mcp reauth krea, /mcp reauth composeio, or /mcp reauth superlogical.")
+print("Local OAuth storage is untouched. Rerun this installer after installing apps or configuring Grafana tokens.")
+PY

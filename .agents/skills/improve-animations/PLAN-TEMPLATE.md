@@ -1,13 +1,13 @@
 # Plan Template
 
-Every plan written by `improve-animations` follows this structure. The executor may be a less capable model with zero context and zero taste — the plan must contain everything, exactly. No references to "the audit above" or "the easing we discussed."
+Use this structure for a selected improvement when a durable plan is requested or warranted by the shared workflow. Keep related fixes together and omit irrelevant sections. Supply enough project context for a fresh executor; do not rely on "the audit above" or "the easing we discussed."
 
 ```markdown
 # NNN — <Short imperative title>
 
 - **Status**: TODO
-- **Commit**: <output of `git rev-parse --short HEAD` when this plan was written>
-- **Severity**: HIGH | MEDIUM | LOW
+- **Candidate**: <baseline commit plus relevant dirty/untracked scope and evidence identity>
+- **Impact**: <observed user impact; distinguish regression, judgment, and concern>
 - **Category**: <audit category>
 - **Estimated scope**: <n files, rough size>
 
@@ -67,7 +67,7 @@ imitate (token names, file placement, prop patterns):
 
 ## Notes for the plan author
 
-- One plan per finding. If two findings share every file and the same fix pattern (e.g. the same easing token swap across components), they may merge into one plan.
-- Pull every value from [AUDIT.md](AUDIT.md) — never approximate from memory.
+- Group findings that share a coherent fix rather than making one file per finding.
+- Prefer project tokens and conventions; consult [STANDARDS.md](STANDARDS.md) for diagnostic examples, not mandatory replacement values. Label proposed values that still need runtime tuning.
 - The feel check is not optional. Motion can be mechanically correct and still feel wrong; give the executor (or the human reviewing the executor's diff) concrete things to watch for in slow motion.
-- After writing plans, create or update `plans/README.md` with: a table of plans (number, title, severity, status), the recommended execution order, and any dependencies between plans.
+- Reuse the project's existing plan location and record dependencies when relevant. Do not create an index or launch implementation/review automatically.

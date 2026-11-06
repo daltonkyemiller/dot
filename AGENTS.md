@@ -1,6 +1,7 @@
 # Agent Instructions
 
-Read and follow `/home/dalton/.agents/instructions/always.md`.
+Read and follow the shared instructions below. Agents without `@`-import support must read `~/.agents/instructions/always.md` directly.
 
-When this checkout is available, the canonical source is `.agents/instructions/always.md`.
-Use the matching skill files under `.agents/skills/` whenever a task matches their descriptions.
+@~/.agents/instructions/always.md
+
+Use the matching skill files under `~/.agents/skills/` whenever a task matches their descriptions.
