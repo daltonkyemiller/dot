@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CORE = ROOT / ".agents/skills/working-with-evidence"
 PLUGIN = ROOT / "amp/plugins/harness"
 MARKER = ".source-manifest.json"
+GLOBAL_GUIDANCE_LIMIT = 8000
 
 
 def digest(data):
@@ -120,10 +121,18 @@ def global_guidance():
     always = (instructions / "always.md").read_text()
     always = always.replace("@~/.agents/instructions/review-workflow.md", "")
     for name, label in [("review-workflow", "workflow"), ("evidence", "evidence"), ("design", "design")]:
-        always = always.replace(f"~/.agents/instructions/{name}.md", f"the {label} policy included below")
+        reference = f"the bundled `references/{label}.md` in `harness:working-with-evidence`"
+        always = always.replace(f"`~/.agents/instructions/{name}.md`", reference)
+        always = always.replace(f"~/.agents/instructions/{name}.md",
+                                reference)
+    always = always.replace("`~/.agents/skills/code-style/SKILL.md`", "the installed `code-style` skill")
     always = always.replace("~/.agents/skills/code-style/SKILL.md", "the installed code-style skill")
-    policies = [always] + [(instructions / f"{name}.md").read_text() for name in ["review-workflow", "evidence", "design"]]
-    return ("<!-- Generated from dotfiles; edit the source, not this release. -->\n\n" + "\n\n".join(policies)).encode()
+    guidance = ("<!-- Generated from dotfiles; edit the source, not this release. -->\n\n"
+                "Load `harness:working-with-evidence` before reading its bundled policy references. "
+                "They are the full shared policies; this entrypoint does not replace them.\n\n" + always)
+    if len(guidance) > GLOBAL_GUIDANCE_LIMIT:
+        raise ValueError("Generated Global AGENTS exceeds Amp's 8,000-character limit.")
+    return guidance.encode()
 
 
 def release_entries():

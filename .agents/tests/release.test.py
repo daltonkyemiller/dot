@@ -74,6 +74,25 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn("~/.agents", (output / "AGENTS.md").read_text())
         self.assertEqual(json.loads(result.stdout), json.loads((output / "manifest.json").read_text()))
 
+    def test_global_guidance_fits_account_limit_without_truncating_bundled_policies(self):
+        self.write(".agents/instructions/always.md", (SOURCE / ".agents/instructions/always.md").read_text())
+        policy = "A complete shared policy.\n" * 400
+        self.write(".agents/instructions/review-workflow.md", policy)
+        reference = self.root / ".agents/skills/working-with-evidence/references/workflow.md"
+        reference.symlink_to("../../../instructions/review-workflow.md")
+        output = self.root / "release"
+        result = self.run_cli("--output", output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        guidance = (output / "AGENTS.md").read_text()
+        self.assertLessEqual(len(guidance), 8000)
+        self.assertNotIn("~/.agents", guidance)
+        self.assertIn("harness:working-with-evidence", guidance)
+        self.assertEqual((output / "plugins/harness/skills/working-with-evidence/references/workflow.md").read_text(), policy)
+        self.write(".agents/instructions/always.md", "x" * 8000)
+        oversized = self.run_cli("--dry-run")
+        self.assertNotEqual(oversized.returncode, 0)
+        self.assertIn("8,000-character limit", oversized.stderr)
+
     def test_existing_release_is_never_overwritten(self):
         output = self.root / "existing"
         output.mkdir()

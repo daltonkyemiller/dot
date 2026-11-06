@@ -180,8 +180,9 @@ python3 .agents/build-release.py --dry-run
 python3 .agents/build-release.py --output /tmp/personal-harness-release
 ```
 
-This creates separate `plugins/`, `skills/`, expanded `AGENTS.md`, and a hashed
-manifest. It never pushes or changes Amp settings. Publish the reviewed trees
+This creates separate `plugins/`, `skills/`, a size-limited Global AGENTS
+entrypoint referencing the full bundled policies, and a hashed manifest.
+It never pushes or changes Amp settings. Publish the reviewed trees
 to the personal Amp repositories only with approval; account Global AGENTS is
 a separate setting. Hosted resources are dereferenced, not linked to this Mac.
 Host-only/tool-owned skills are not treated as portable dependencies. See the

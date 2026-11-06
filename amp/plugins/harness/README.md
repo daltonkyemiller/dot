@@ -26,7 +26,7 @@ Role preferences are generated from `pi/settings.json` into the bundled core's `
 
 - `plugins/harness/`: self-contained plugin plus dereferenced workflow/evidence/design resources and generated role routes;
 - `skills/`: portable authored and vendored skills from `.agents/skills`, including Designer and retained upstream origin records;
-- `AGENTS.md`: expanded global instructions, separate from either repository;
+- `AGENTS.md`: generated account entrypoint within Amp's 8,000-character limit, loading full policies from the bundled skill rather than duplicating them;
 - `manifest.json`: hashes, modes, provenance, explicit exclusions, and `published: false`.
 
 Host-only, tool-owned, selective landing-page, and unsupported binary skill packages are not silently published. Missing required design/core skills fail the build. Existing output is never overwritten. Filename checks and a selected source manifest are not a general secret scanner: inspect the diff and private data before publishing.
