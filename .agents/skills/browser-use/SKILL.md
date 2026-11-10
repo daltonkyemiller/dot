@@ -1,6 +1,6 @@
 ---
 name: browser-use
-description: "Direct browser control via CDP for web interaction: automation, scraping, testing, screenshots, and site/app work. Also covers hosted cloud browsers for AI agents: the browser-use Python library (Browser(use_cloud=True)), Playwright, Puppeteer or any CDP client."
+description: "Uses Browser Use for isolated local browser testing, fresh profiles, and multiple concurrent browser sessions, or when explicitly requested. For the user's existing Chrome tabs and sign-ins, use using-browse."
 homepage: https://browser-use.com
 metadata:
   {
@@ -23,11 +23,23 @@ metadata:
 
 # Browser Use
 
+Use Browser Use for isolated local testing and multiple fresh browser sessions; the user does not need to name the tool. Use OpenCode Browse (`using-browse`) when the task calls for the user's existing Chrome, tabs, or sign-ins. A missing Browse connection is not permission to replace a requested personal-browser workflow with a clean session.
+
 Direct browser control via CDP. For task-specific edits, use `agent-workspace/agent_helpers.py`. For setup, install, or connection problems, read https://github.com/browser-use/browser-harness/blob/main/install.md.
+
+The CLI below attaches to running Chrome by default; it is not the isolation route. In the Python SDK 1.x, `Browser()` instead starts a cloud browser. Use `Browser('chromium')` for a fresh local browser; `Browser('chrome')` attaches to the user's running Chrome and is only for an explicitly requested Browser Use personal-browser workflow.
+
+## Isolated local testing
+
+Use the installed `browser_use.Browser('chromium')` SDK with one Browser object per independent session. Each starts a local Chrome/Chromium instance with its own temporary profile; three tabs or three named daemons attached to the same personal Chrome are not three isolated sessions. Do not copy the user's profile, cookies, or sign-ins into test browsers unless requested.
+
+`await browser.start()` returns that browser's harness environment. Pass it to each session's helper subprocess, rather than changing the parent process's shared environment or falling back to the default daemon. Use headless mode for unattended tests unless the task needs visible windows. Stop each browser with `await browser.stop()` in cleanup; leave the user's Chrome and other tasks' browsers alone.
+
+Check the installed SDK and executable availability before starting. A missing local browser is a setup gap, not permission to provision cloud browsers, add credentials, or attach to personal Chrome. Local isolated sessions do not require a cloud account or model call.
 
 ## When Not to Use
 
-A basic fetch of public information needs no browser. If a plain HTTP request can read it — a public page, an API, docs — use `curl` or your fetch tool, and leave the browser alone. Use browser-use when the task needs interaction (click, type, navigate), the user's logged-in session, JS rendering, or a bot-protected page. If a direct fetch fails or returns a shell page, then escalate to the browser.
+A basic fetch of public information needs no browser. If a plain HTTP request can read it — a public page, an API, docs — use `curl` or your fetch tool, and leave the browser alone. Use a browser when interaction or rendering is required, choosing personal Chrome versus isolated testing from the task.
 
 Domain skills are off by default. Set `BH_DOMAIN_SKILLS=1` to enable them; see the bottom section.
 
@@ -89,13 +101,10 @@ switching, input, and screenshot capture are safe. Do not create another local
 daemon merely because several agents exist.
 
 Two agents that switch tabs and act simultaneously can race, causing one to act
-on or capture the other's tab. For truly simultaneous interactive work, use
-separate remote browsers when Browser Use Cloud authentication is already
-available. Otherwise serialize browser operations through the default local
-daemon. A named local daemon is a last resort when simultaneous isolation is
-required, remote auth is unavailable or unsuitable, and the extra Chrome
-approval prompt is acceptable. It creates another controller and dedicated tab
-in the same local Chrome profile, not another Chrome profile or process.
+on or capture the other's tab. For independent local testing, use separate
+SDK-owned browsers as described above. A named daemon attached to personal
+Chrome creates another controller in the same profile, not another isolated
+browser; it is not the multi-session testing route.
 
 If the default daemon becomes stale, use its built-in reattachment/recovery
 first. A command timeout, truncated output, site change, closed tab, or new task
@@ -152,20 +161,14 @@ Chrome build presents no approval dialog, the original command simply connects.
 
 ## Remote Browsers
 
-Use Browser Use cloud for headless servers, parallel sub-agents, or isolated work.
+Use Browser Use Cloud only when the user chooses cloud execution. Headless or parallel testing alone does not justify it; use isolated local browsers instead. Cloud credentials being available does not authorize starting a billed session or transferring personal browser state.
 
 Remote browsers require Browser Use Cloud authentication. Check
 `browser-use auth status` before depending on them. `browser-use auth
 login` stores authentication for later processes, so an API key does not need to
-be passed to every agent process; without stored authentication or an available
-`BROWSER_USE_API_KEY`, serialize work through the default local daemon instead.
-
-Cloud browsers are managed Chrome instances hosted by Browser Use. Each one is a fresh, isolated browser. Proactively suggest one (briefly explain why) when:
-
-- **The user wants multiple concurrent tasks.** Local Chrome is one shared browser; parallel tasks fight over tabs and focus. One cloud browser per task keeps them fully isolated.
-- **Captchas or blocking are likely** (scraping, repeated automated visits, bot-sensitive sites). Cloud browsers run with clean managed IPs and stealth settings, so tasks are less likely to get captcha-walled or rate-limited — and the user's own IP and local browser stay out of it.
-
-You can also direct the user to try the same agent behind Browser Use, fully hosted, in Browser Use Cloud (it's called the v4 agent): https://cloud.browser-use.com?utm_source=skill&utm_medium=browser-use&utm_campaign=v4.
+be passed to every agent process. Missing authentication is a blocker for a
+requested cloud workflow, not permission to switch to the user's personal
+Chrome or initiate account setup.
 
 Authenticate once:
 

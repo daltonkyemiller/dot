@@ -1,4 +1,5 @@
 {
+  "amp.git.commit.ampThread.enabled": false,
   "amp.skills.disableClaudeCodeSkills": true,
   "amp.skills.path": "~/.claude/skills:.claude/skills:~/.claude/plugins/cache/claude-plugins-official/frontend-design"
 }

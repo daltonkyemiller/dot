@@ -1,7 +1,7 @@
 {
   "version": 1,
   "local": { "directory": ".agents/skills", "discovery": "directories-with-SKILL.md" },
-  "portableExclude": ["ardia", "rex", "ghosthand", "public-site-deployment"],
+  "portableExclude": ["ardia", "rex", "ghosthand", "public-site-deployment", "using-browse"],
   "portableRequired": [
     "working-with-evidence", "designing-interfaces", "code-style", "testing-practices",
     "impeccable", "emil-design-eng", "apple-design", "web-animation-design"

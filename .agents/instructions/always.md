@@ -14,9 +14,13 @@ Read `~/.agents/instructions/evidence.md` for substantial verification and `~/.a
 
 ## Tools, targets, and publication
 
-Discover the actual available connection, installed tool, and schema before promising an external integration. Use the task's authorized account and target; do not require a particular gateway, install a replacement, or initiate account setup just because a capability is missing. Report the gap and ask only when a consequential choice is needed.
+Verify the connection, tool, and schema before promising an integration. Use the authorized account and target. Missing capability does not authorize requiring a gateway, installing replacements, or account setup; report gaps and ask only for consequential choices.
 
-The local Browser Use harness is the default for browser work on this host. Host applications, authenticated browsers, a physical phone, Fleet Linux guests, simulators, and orbs are distinct targets. Do not silently substitute one or transfer sessions/private data between them. Fleet's guest control does not authorize controlling the host; retain its exact-assignment and checkpoint boundaries. For actual phone operation use Ghosthand's task-scoped instructions, not for general phone advice or app development. No skill or task request grants blanket app/system permissions; obtain explicit consent for a permission and its scope, prefer least access, and never bypass a refusal.
+Before declaring a capability unavailable, discover Executor (executor.sh) MCP tools and, if exposed, search its app/tool map with `search` and read matching schemas with `describe`. Most connections use Executor. If discovery fails, report that gap rather than claiming the capability is absent.
+
+Outside Amp (PRs, issues, reviews, commits, docs, and messages), omit Amp thread/artifact URLs and thread IDs unless explicitly requested. Make writeups self-contained with repository links or accessible evidence. Internal Amp handoffs may use Amp links.
+
+Use Browse for personal Chrome, Browser Use for isolated tests, agent-browser in orbs. Host applications, authenticated browsers, a physical phone, Fleet Linux guests, simulators, and orbs are distinct targets. Do not silently substitute one or transfer sessions/private data between them. Fleet's guest control does not authorize controlling the host; retain its exact-assignment and checkpoint boundaries. For actual phone operation use Ghosthand's task-scoped instructions, not for general phone advice or app development. No skill or task request grants blanket app/system permissions; obtain explicit consent for a permission and its scope, prefer least access, and never bypass a refusal.
 
 Creating a website, local artifact, preview, or static build does not authorize publication. Publish only when requested, following an established project destination and access policy; ask when either is unclear. Use `public-site-deployment` only for explicit `*.dalton.computer` operations. Do not select an anonymous host, public tunnel, or paid service as an automatic fallback.
 

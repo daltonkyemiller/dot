@@ -16,6 +16,18 @@ Enforce these rules when writing or modifying code. When in doubt, keep it simpl
 4. **Errors are values.** Prefer Result types (`neverthrow`, `@praha/byethrow` if available) for business logic. Throws are OK for truly exceptional/unrecoverable situations (network failures, etc.). Never silently swallow errors.
 5. **Keep it flat.** Early returns and guard clauses over nested if/else. Never nest ternaries — single-condition ternaries are fine, otherwise use if/else.
 
+## Make lifecycle state explicit
+
+An implicit state machine is a lifecycle whose legal states and transitions are inferred from combinations of flags, nullable fields, effects, callbacks, or execution order rather than represented together. When changing a stateful flow, trace its current states, triggering events, transition guards, and side effects before editing it. Stay within the requested scope; use `improve-codebase-architecture` for a requested broader audit.
+
+- Represent mutually exclusive states with a discriminated union or the language's equivalent. Keep genuinely independent flags independent; do not force unrelated state into one large machine.
+- Give each lifecycle one authoritative state owner and explicit transitions. Derive redundant flags from that state rather than synchronizing multiple copies. Naming a `status` field alone is not enough if callbacks can still create contradictory states.
+- Prefer the smallest model that makes legal transitions clear and invalid combinations unrepresentable. A state-machine library is not required; use existing project patterns before adding machinery.
+- Check asynchronous boundaries: cancellation, retries, duplicate events, stale completions, and cleanup must not let an old operation overwrite the current lifecycle. Preserve existing public, persisted, and user-visible contracts unless a behavior change is requested.
+- Judge changes across user experience (UX: coherent feedback and recovery), developer experience (DX: fewer coupled decisions and testable transitions), and agent experience (AX: discoverable state ownership and explicit contracts). Name concrete benefits and tradeoffs; do not claim every refactor improves all three automatically.
+
+Validate observable transitions through public behavior, including relevant failure and interruption paths. Preserve behavior while refactoring before making separately requested UX changes; passing type checks alone does not establish that nothing broke.
+
 ## TypeScript Rules
 
 Read `references/typescript.md` for detailed TypeScript conventions.

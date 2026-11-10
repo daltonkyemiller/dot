@@ -1,36 +1,30 @@
 # Local QA Methodology
 
-The `qa` skill owns the test plan and verdict; `browser-use` owns browser mechanics. Inspect installed help/helper definitions when a command differs rather than installing a different version to fit a recipe.
+The `qa` skill owns the test plan and verdict. Use `browser-use` for isolated local testing, `using-browse` for the user's personal Chrome, and agent-browser by default in an Amp orb. Follow the selected driver's installed guide rather than installing a different version to fit a recipe.
 
 ## Target ownership and navigation
 
-The local daemon has one mutable current target. Serialize all browser operations, retain the task's exact target ID, and attach to it before every follow-up batch. Another tab with the same URL is not proof of ownership.
+For isolated Browser Use tests, retain each SDK-owned browser and the harness environment returned by its `start()`. Route every helper call to that exact browser, not the shared personal-Chrome daemon. Independent cases may use separate browsers concurrently; never share their profiles or mutable routing environment. Stop only those browsers in cleanup.
 
-The installed `new_tab(url)` helper may reuse an attached blank tab. To avoid navigating a user's blank tab, first create an owned `about:blank` tab, then navigate that exact target. For a harness advertising these helpers, adapt this example to the agreed URL:
+For personal-Chrome work, Browse MCP keeps the current session agent-scoped. With its CLI, create and retain an explicit task-named session and pass it on every execute. Serialize dependent operations within that session. Another tab with the same URL is not proof of ownership. For a task-owned page in personal Chrome, adapt this Browse example's session name and URL to the task:
 
 ```bash
-browser-use <<'PY'
-import json
-
-target_id = new_tab("about:blank")
-goto_url("http://localhost:3000")
-wait_for_load()
-print(json.dumps({"targetId": target_id, "page": page_info()}))
-PY
+browse session new qa-local --allow-origin http://localhost:3000
+browse execute --session qa-local 'await page.goto("http://localhost:3000"); return { url: page.url(), title: await page.title(), snapshot: await snapshot() }'
 ```
 
-Retain the returned target ID in the task record. Before later batches, call `switch_tab` with that exact ID, without activation. Verify the URL/page identity before input; if the target disappeared or changed unexpectedly, inspect what happened rather than selecting the first matching user tab or replaying a mutation.
+Retain the session and page identity in the task record. To inspect an existing user tab, ask the user to lend it with Browse's toolbar button, then adopt its exact tab ID into the task's session. Verify URL/page identity before input; if it disappeared or changed unexpectedly, inspect what happened rather than selecting the first matching user tab or replaying a mutation.
 
-Use background CDP actions and fresh accessibility/DOM observations to locate controls. If using coordinates, derive them from the current target's DOM or an unscaled screenshot with known viewport mapping. Screenshots resized for review are not automatically valid click coordinates. Reobserve after navigation, layout changes, or failed input.
+Use the selected driver's background input and fresh accessibility/DOM observations (`snapshot()` in Browse) to locate controls. If using coordinates, derive them from the current page's DOM or an unscaled screenshot with known viewport mapping. Screenshots resized for review are not automatically valid click coordinates. Reobserve after navigation, layout changes, or failed input.
 
 ## Exercise outcomes, not clicks
 
-1. **Establish context.** Record the app/backend, relevant account/test state, URL and viewport. Local sessions contain real cookies and extensions; disclose these limits rather than claiming a clean-browser or cross-browser test. A new tab does not isolate cookies or storage.
+1. **Establish context.** Record the app/backend, relevant account/test state, URL, viewport, and whether the profile is fresh or personal. Personal Chrome contains real cookies and extensions; disclose these limits rather than claiming a clean-browser or cross-browser test. A new tab does not isolate cookies or storage.
 2. **Capture a baseline.** Inspect the initial state and collect task-relevant console/network observations when available. Avoid draining another task's event stream; serialize access and attribute observations to this target and time window.
 3. **Run the journey.** Interact like a user, checking each meaningful postcondition. Clear editable inputs appropriately and verify their resulting values. Use bounded waits for the expected state, not repeated clicks after an uncertain timeout.
 4. **Probe discriminating cases.** Choose cases where a plausible bug would differ: empty required input, invalid values, an asymmetric filter, a boundary, back navigation, or reload persistence. Scale to the ask, not a fixed checklist. Mutating cases still require authorization and approved test data.
-5. **Inspect nonvisual failures.** Where the installed driver supports them, use `drain_events()` and focused DOM checks for exceptions, relevant console errors, failed requests, and unexpected responses. Absence of collected events is not proof that monitoring covered the flow. An analytics warning is not automatically an application blocker.
-6. **Inspect visuals when claimed.** Capture the relevant states with `capture_screenshot(path)`, preserve each exact path, and inspect the images. Include narrow/wide or error/loading states when in scope. Use the shared evidence policy for final captures; recordings are only needed when requested or necessary for the claim.
+5. **Inspect nonvisual failures.** Use the selected driver's task-scoped console/network observations where available. Browse console collection is off by default; when needed, start `pageConsole` for the task's page and stop it afterward. Absence of collected events is not proof that monitoring covered the flow. An analytics warning is not automatically an application blocker.
+6. **Inspect visuals when claimed.** Capture the relevant states with the selected driver's screenshot API, preserve each exact path, and inspect the images. Browse file paths must be inside its permitted roots. Include narrow/wide or error/loading states when in scope. Use the shared evidence policy for final captures; recordings are only needed when requested or necessary for the claim.
 7. **Verify persistence separately.** When a save is authorized and part of the task, confirm the requested record/value survives the appropriate reload, revisit, or independent readback. Do not infer a save from a filled form, transport telemetry, or success toast alone.
 
 Never clear the user's cookies, sign out of their account, switch their default profile, or enable a mock mode merely to make a check pass. If a one-shot case cannot safely be repeated, say so. Remove only disposable test state you created and are authorized to remove; preserve uncertain or user-owned state.
