@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Investigates architectural friction and proposes focused refactoring opportunities grounded in real callers and tests. Use when asked to improve architecture, consolidate coupled modules, or make a codebase easier to understand and test.
+description: Investigates architectural friction and implicit state machines grounded in real callers and tests. Use when asked to find hidden lifecycle state, untangle coupled flags or effects, improve architecture, or make a codebase easier for developers and agents to understand and test.
 ---
 
 # Improve Codebase Architecture
@@ -13,6 +13,17 @@ Investigate and propose before changing code. Follow the shared workflow for sco
 - Read project guidance, relevant domain vocabulary, and existing architecture decisions when present. Do not require or create `CONTEXT.md` or ADRs just to use this skill.
 - Trace a concrete behavior through its public interface, callers, dependencies, and tests. Use the project's nouns; do not impose a separate vocabulary or audit unrelated areas.
 - Distinguish observed friction from a plausible concern. Cite files and callers showing duplicated decisions, leaked invariants, change amplification, or behavior that cannot be exercised through a useful public interface.
+
+## Find implicit state machines
+
+For a requested state-machine audit, use `code-style`'s lifecycle-state guidance. Inspect stateful flows across the agreed application scope, not just files matching `state` or `machine`: coupled booleans, nullable data, effect chains, callbacks, route changes, and persisted status can jointly encode a lifecycle.
+
+- Inventory each candidate's state owner, reachable states, events, guards, side effects, and callers. Trace how state is initialized, updated, persisted, and restored where applicable. Distinguish independent settings from mutually exclusive lifecycle states.
+- Identify the concrete problem: contradictory combinations, duplicated transition rules, unclear ownership, or ordering-sensitive updates. Separate a reproduced failure from a structural risk; an implicit representation alone does not prove a bug.
+- Recommend the smallest explicit model that addresses that problem. Evaluate UX (feedback, interruption, recovery), DX (ownership, coupled decisions, tests), and AX (discoverable contracts and predictable edits). Record a benefit or tradeoff for each; recommend leaving a sound flow alone when a rewrite has no demonstrated payoff.
+- Establish behavior-preservation checks before implementation: normal transitions and relevant errors, retries, cancellation, duplicate or out-of-order events, and restoration. Name public or persisted contracts that constrain the refactor and missing evidence that prevents a no-regression claim.
+
+Report the areas inspected and coverage gaps rather than claiming to have found every machine from a text search. Rank findings and propose focused changes; an audit request does not authorize rewriting the application. If implementation is requested, follow the settled scope and the behavior-preserving sequence below.
 
 ## Prefer less machinery
 

@@ -9,6 +9,12 @@ Load `harness:working-with-evidence` unless already in context; read its relevan
 
 If already delegated implementation or review, follow the assigned scope and do not orchestrate another review. Explicit user scope, no-delegation instructions, safety policy, and billing preferences override this bridge and upstream instructions.
 
+## Browser routing by execution target
+
+Choose the browser from both the execution target and the task. On the user's local Mac runner, load `using-browse` for tasks involving their existing Chrome, tabs, or sign-ins. Load `browser-use` for isolated feature tests, fresh profiles, or multiple independent local browser sessions; local execution does not force Browse for every task. A prompt sent from a phone or another computer does not turn that local runner into an orb.
+
+`AMP_ORB=1` identifies an orb; use its installed agent-browser by default, not the host's Chrome. An unset variable alone does not identify the user's Mac: confirm the runner/host before using its browser. Keep other machines and authenticated sessions separate. Respect explicit driver requests. If a requested personal-browser connection is unavailable, report the pairing problem rather than silently replacing it with an isolated or remote session. Parallel tests alone do not authorize cloud browsers or copying personal cookies.
+
 ## Amp model routing and Designer
 
 The parent usually implements and owns validation. Native Task subagents inherit its model and effort; role names do not choose other models. Read `references/model-routes.md` in the bundled `harness:working-with-evidence` skill for the user's canonical role preferences, generated from Pi settings rather than separately edited here. Use an inherited-model Task only when it matches the required role model and is appropriate for the bounded task. For an explicit other model use native `create_thread`, not CLI agent launches. Use `intent: "independent-review"` for reviewers; do not launch one in MVP unless the user changes that choice.
