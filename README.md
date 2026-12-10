@@ -193,6 +193,12 @@ v4.7.1, upstream `936867543ac2576920d663cc9803597f6044f3ac`, with its license an
 notice. Do not reintroduce retired standalone Impeccable or ui.sh aliases.
 Licensed Nucleo and external host tools remain owned by their installers.
 
+[Jakub Krehel's skills](https://github.com/jakubkrehel/skills) (`npx skills add
+jakubkrehel/skills`) are vendored as 17 skills: the `better-*` domain skills,
+`interface-review`, `explain-interface`, `break`, `build-design`, `state-machine`,
+`variant`, `viewport-audit`, `afk` and `upskill`. Each carries its MIT license and
+an `UPSTREAM.md` pinning the imported revision.
+
 ## Legacy OMP restore (not run by bootstrap)
 
 Install only OMP and its configuration on a new macOS or Linux machine:
