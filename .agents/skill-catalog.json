@@ -22,6 +22,7 @@
     "claude-plugins": "Claude plugin cache; all plugin-provided skills remain tool-owned"
   },
   "retiredFromDefault": {
+    "break-ui": "Replaced by break from jakubkrehel/skills; published Amp copy deleted and routing updated",
     "cloud": "Retired by request; Browser Use Cloud SDK skill and installed copies archived outside discovery",
     "composio-cli": "Retired by worksheet; installed skill exposure archived, mandatory gateway policy removed; service accounts unchanged",
     "context7": "Consolidated into find-docs; helper and attribution retained there, former trees archived",
