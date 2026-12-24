@@ -337,9 +337,6 @@ if [[ "$force" == true ]]; then
   nushell_install_arguments+=(--force)
 fi
 "$DOTFILES_DIR/nushell/install" "${nushell_install_arguments[@]}"
-"$DOTFILES_DIR/.agents/install" "${force_arguments[@]}"
-"$DOTFILES_DIR/.agents/install-skills" "${force_arguments[@]}"
-"$DOTFILES_DIR/amp/install"
 if command -v pi >/dev/null 2>&1; then
   "$DOTFILES_DIR/pi/install" "${force_arguments[@]}"
 fi
