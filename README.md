@@ -15,8 +15,6 @@ The bootstrap script:
 - installs the shell, editor, GitHub CLI, and Neovim prerequisites;
 - installs Oh My Zsh plus the tracked Zsh plugins and links `~/.zshrc`;
 - links the tracked Nushell and Starship configurations and enables the Starship prompt;
-- installs the shared Pi/Amp skill catalog and agent instructions;
-- links the personal Amp harness and the tracked Pi configuration when Pi is installed;
 - preserves credentials, sessions, unknown skills, and tool-owned integrations;
 - initializes the `nvim` submodule and links it to `~/.config/nvim`;
 - installs or updates [Bob](https://github.com/MordechaiHadad/bob), installs
@@ -42,148 +40,6 @@ Existing shell and Neovim config files are protected by default. Pass
 Machine-specific shell settings stay in `~/.zshrc.local` or Nushell's
 platform-specific `autoload` directory. Keep Zsh variables that must exist in
 non-interactive shells in `~/.zshenv`.
-
-## Legacy OMP restore (not run by bootstrap)
-
-Install only OMP and its configuration on a new macOS or Linux machine:
-
-```sh
-git clone https://github.com/daltonkyemiller/dot.git ~/dev/dot
-cd ~/dev/dot
-./omp/install
-```
-
-Prerequisites: Node.js 22 or newer with npm/npx, Python 3, curl, and git.
-On macOS, `brew install node python git` supplies the non-system prerequisites.
-The supported bootstrap no longer runs this installer.
-GitHub authentication is optional for public skill downloads; an existing
-`gh` login or `GITHUB_TOKEN`/`GH_TOKEN` avoids anonymous API rate limits.
-
-The installer pins OMP to 18.12.6, downloads the official checksum-verified
-binary when needed, and installs `agent-estimate` 0.8.0 through uv.
-Change the version constants in `omp/install` when deliberately upgrading.
-It links individual configuration files, not the entire runtime directory:
-
-| Installed path | Source |
-| --- | --- |
-| `~/.omp/agent/config.yml` | `omp/config.yml` |
-| `~/.omp/agent/themes/miasma.json` | `omp/themes/miasma.json` |
-| `~/.omp/agent/extensions/rex.ts` | `omp/extensions/rex.ts` |
-| `~/.omp/agent/agents/ui-ux-implementer.md` | `omp/agents/ui-ux-implementer.md` |
-| `~/.omp/agent/AGENTS.md` | root `AGENTS.md` |
-| `~/.omp/agent/mcp.json` | materialized from `omp/mcp.json` |
-
-Existing conflicting configuration is protected. Use `./omp/install --force`
-to back it up before replacement. Repeated installs preserve unrelated skills,
-extensions, MCP servers, and same-endpoint OAuth bindings. OMP preserves the
-config symlink when `/settings` saves preferences, so those edits update
-`omp/config.yml`; commit and push them to carry them to another machine.
-
-This installs the default profile. Named profiles and `PI_CODING_AGENT_DIR`
-overrides have separate configuration roots and need their own links.
-
-### Global UI/UX implementation agent
-
-`ui-ux-implementer` is a **user-scope** OMP agent, available outside this
-checkout. `./omp/install` links its individual definition into
-`~/.omp/agent/agents/` without replacing unrelated agents. There is no
-project-local copy shadowing it in this repository. OMP intentionally lets a
-project supply its own same-named override.
-
-Ask OMP to delegate frontend work to it, for example:
-
-```text
-Use ui-ux-implementer to implement this settings flow.
-Preserve our design system and verify the keyboard and mobile experience.
-```
-
-It selects `anthropic/claude-opus-5-5` (Opus 5.5, the latest Opus in the
-refreshed catalog when configured), with high thinking and no prewalk handoff.
-The existing `task.agentModelOverrides.ui-ux-implementer` in `omp/config.yml`
-takes precedence over its frontmatter model. When upgrading, verify the
-selector with `omp models refresh` / `omp models find opus`, then update both
-the override and agent definition. This is an explicit model selection, not
-an unverified floating “latest” alias.
-
-The agent autoloads `code-style` and `impeccable`, then routes to focused
-UI/UX, motion, framework, icon, and testing skills as appropriate. Its authority
-order makes the approved host design system stronger than generic aesthetic
-rules or external influences. It must implement complete reachable flows,
-preserve accessibility and recovery, and report actual rendered verification.
-
-Its craft guidance is grounded in public work by Kyle Anthony Miller / Brass
-Hands, John Phamous / Vercel, James McDonald / Wireframe, and Emil Kowalski.
-The [agent's source section](omp/agents/ui-ux-implementer.md#public-source-grounding)
-links the research and distinguishes implementation interpretations from
-quotations or endorsements. It borrows their methods, not a compulsory palette,
-font, icon set, layout, or animation style.
-
-The agent also has an explicit [Screenrove workflow](https://screenrove.com/agents)
-through Composio: discover the connected tool aliases and schemas, search by
-task/pattern/state, inspect actual screenshots and capture context, and use the
-picker only when a user choice is needed. With an existing design system,
-handoffs set `includeDesign:false` and recipes omit the external `style`.
-Reference prompts cannot authorize mock services, rebranding, or sending
-private project/customer data.
-
-If Composio reports an output-schema/structured-content mismatch, the agent
-reports that transport failure rather than inventing results or reauthorizing
-unnecessarily. Screenrove's [documented public REST API](https://screenrove.com/llms.txt)
-provides a disclosed read-only fallback for search, screen/image inspection,
-and design-preserving handoffs. No second MCP connection or extra skill is
-installed by this guidance.
-
-### Accounts and optional integrations
-
-Credentials, authentication databases, sessions, caches, browser profiles, and
-licensed icon catalogs are deliberately not copied. Run `/login` in OMP and
-`/mcp reauth krea`, `/mcp reauth composeio`, or `/mcp reauth superlogical` as
-needed on the new machine. Keep API keys in environment variables or OMP auth
-storage, never the linked `config.yml`. Private one-shot settings can use
-`omp --config ~/dev/dot/omp/config.local.yml`; `omp/*.local.*` is ignored.
-
-`./omp/install-mcp` detects local prerequisites and reports unavailable servers.
-Install the relevant app or supply its tokens, then rerun it:
-
-- Grafana: `uvx` and `GRAFANA_TEST_TOKEN` / `GRAFANA_PROD_TOKEN` in `zsh -lic`.
-- ChatGPT Node REPL: the ChatGPT app and Codex computer-use assets.
-- DaVinci Resolve and Resolume: their app-provided MCP executables.
-- Nucleo: its separately installed MCP assets and icon license.
-
-Nonstandard app locations can use `CHATGPT_APP`, `CODEX_HOME`,
-`NUCLEO_SKILLS_ROOT`, `DAVINCI_RESOLVE_MCP`, and `RESOLUME_MCP`.
-The installer reads ChatGPT's version and materializes home paths per machine.
-It never connects MCP services during installation.
-
-Nucleo's two skill entrypoints were retired by the skills audit; their
-`UNLICENSED` package is not redistributed here. Existing licensed assets,
-applications, and legacy MCP configuration are unchanged. Do not rerun a skill
-setup command as part of the shared installation. Retained apps and CLIs such
-as Ardia and Rex still need their own installations and account setup; restoring
-a skill does not install the product it controls.
-
-
-## omp theme
-
-`omp/themes/miasma.json` matches the charcoal, parchment, olive, and rust palette
-in Neovim and OpenCode. Bootstrap links it to `~/.omp/agent/themes/miasma.json`.
-To install just the theme:
-
-```sh
-mkdir -p ~/.omp/agent/themes
-ln -s "$PWD/omp/themes/miasma.json" ~/.omp/agent/themes/miasma.json
-omp config set theme.dark miasma
-```
-
-Run these commands from this checkout. The light theme is left unchanged.
-New omp sessions use Miasma for dark terminals; select it in `/settings` to
-switch an existing session. omp does not recolor the terminal's base background,
-so keep the terminal itself on Miasma too.
-
-Message bubbles, tool results, and the status line use the terminal's default
-background instead of solid fills. Selection highlights remain visible, and
-success/error text keeps its Miasma colors. HTML exports retain explicit dark
-surfaces.
 
 ## macOS window-manager keymaps
 
@@ -293,48 +149,6 @@ Use `--file /path/to/snapshot.json` on either command for a separate backup.
 Use `rex-save --session SESSION_ID` to save just one session rather than all
 local sessions. Both commands support `--help`.
 
-### omp agent integration
-
-`omp/extensions/rex.ts` supplies the same startup context as Rex's Claude
-SessionStart hook: Rex server, session, and pane IDs plus the session-naming
-guidance. It runs only in interactive omp sessions inside Rex. Failed startup
-hooks are logged without preventing omp from starting.
-
-Bootstrap links the extension into `~/.omp/agent/extensions/rex.ts`. To install
-it separately, run from this checkout:
-
-```sh
-mkdir -p ~/.omp/agent/extensions
-ln -s "$PWD/omp/extensions/rex.ts" ~/.omp/agent/extensions/rex.ts
-```
-
-Start a new omp session in Rex to load it. The shared Rex skill is installed
-by `rex skill setup`; the extension uses the installed Rex CLI's context so
-upgrading Rex also updates the instructions.
-
-The extension also gives Rex a plain terminal title: the omp session name,
-or the directory name before a session is named. It removes omp's hard-coded
-`π:` prefix without changing the session name or native status reports.
-Titles resync within one second after `/rename` and session switches; the
-refresh stops on shutdown.
-
-Rex's per-program icons come from its bundled icon catalogue. The installed
-Rex version exposes no per-program icon override in its config or CLI, so
-this extension leaves the icon unchanged.
-
-Status reporting needs no custom hooks. omp's `terminal.programStatus` setting
-is enabled by default and reports `idle`, `working`, `blocked`, `done`, and
-`error` using [OSC 7501](https://www.superlogical.com/rex/docs/build/program-status).
-Questions and permission requests include their blocked reason. Rex consumes
-these reports for session-picker indicators and unfocused tab status.
-Do not add a second status reporter on top of it.
-
-Inspect the records for the current terminal with:
-
-```sh
-rex block call -s "$REX_SESSION" -b "$REX_BLOCK" program_status
-```
-
 ### Agent conversation forks
 
 `Ctrl+A` followed by `Shift+V` forks the focused agent's conversation into a
@@ -381,8 +195,7 @@ control at invocation by adding `+m` before the existing shell arguments:
 ["+m", "-lic", "<existing server command>"]
 ```
 
-The `visor-test-logs` and `visor-prod-logs` entries in
-`~/.omp/agent/mcp.json` use this form. It preserves login/interactive startup
+The `visor-test-logs` and `visor-prod-logs` MCP entries use this form. It preserves login/interactive startup
 and token environment setup while preventing the shell from taking omp's
 terminal foreground process group. Without it, fork/resume startup can fail
 with a stdin `EIO` and SIGHUP.

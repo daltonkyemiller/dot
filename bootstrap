@@ -39,8 +39,8 @@ usage() {
   cat <<'EOF'
 Usage: ./bootstrap [--packages] [--force] [--auth]
 
-Sets up the shell dotfiles, shared Pi/Amp guidance and skills, Neovim config,
-Bob, stable Neovim, and the local MDX preview plugin. --packages installs system
+Sets up the shell dotfiles, Neovim config, Bob, stable Neovim, and the local
+MDX preview plugin. --packages installs system
 prerequisites. --force backs up and replaces conflicting entries. --auth opens
 gh auth login when GitHub CLI is not already authenticated.
 EOF
@@ -337,9 +337,6 @@ if [[ "$force" == true ]]; then
   nushell_install_arguments+=(--force)
 fi
 "$DOTFILES_DIR/nushell/install" "${nushell_install_arguments[@]}"
-if command -v pi >/dev/null 2>&1; then
-  "$DOTFILES_DIR/pi/install" "${force_arguments[@]}"
-fi
 install_bob
 install_tree_sitter
 install_terminal_tools
