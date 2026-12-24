@@ -64,11 +64,12 @@ class LoginPage {
 
 - **Auth state reuse**: Use `storageState` to save/restore auth instead of logging in every test
 - **API seeding**: Use `request` fixture to seed test data via API before UI tests
-- **Network interception**: Use `page.route()` sparingly — prefer real backends when possible
+- **Network interception**: Prefer real backends. When you intercept third-party requests with `page.route()`, fail on unmatched requests rather than letting them reach the network
 - **Visual regression**: Use `expect(page).toHaveScreenshot()` for layout-critical flows
 
 ## Gotchas
 
 - Don't use `page.waitForTimeout()` — it's a flake magnet. Wait for a specific condition.
+- Don't add `retries` or raise `timeout`/`expect.timeout` to get green. Fix the race the flake exposes.
 - Don't assert on DOM structure — assert on visible behavior.
 - Parallel tests must not share state (database rows, files, etc.).

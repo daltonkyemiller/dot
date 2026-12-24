@@ -20,6 +20,35 @@ Append the required relative path to this root and read the result. Resolve refe
 
 Do not turn a missing source into a silently substituted local rewrite. Update pins deliberately after checking compatibility; do not follow floating branches automatically. The shared policy and bridge define the local overrides. Poteto mode and its task/PR playbooks are not dependencies of the default loop.
 
+## Selected Open Pstack techniques
+
+Open Pstack 1.21.0, pinned to revision `faf512125b11f4a30f55c4eaf8a709a890668406` of `ericlitman/open-pstack`, tracks the same Cursor content baseline above. This is a source for narrowly adapted techniques, not a replacement dependency or installed orchestration package.
+
+Source root: https://github.com/ericlitman/open-pstack/tree/faf512125b11f4a30f55c4eaf8a709a890668406/plugins/pstack/skills/
+
+| Technique | Source path | Local owner |
+| --- | --- | --- |
+| Reusable user-surface proof and recipe upkeep | `create-verification-skill/SKILL.md`; `maintain-verification-skill/SKILL.md` | `building-verification-skills`; requested authoring/maintenance only |
+| Measurement validity and noise | `benchmark-checklist/SKILL.md`; `principle-explain-the-number/SKILL.md` | `references/benchmarking.md`; measurement claims only |
+| Structural prevention of recurring mistakes | `correct/SKILL.md`; `principle-encode-lessons-in-structure/SKILL.md` | Canonical workflow's recurring-mistake section |
+| Test the safety premise beyond symbol search | `blast-radius/SKILL.md` | Existing bounded review brief; no extra arena/reviewer |
+
+These are locally maintained adaptations, not verbatim subtree imports. The upstream MIT notice is retained in [open-pstack-license.txt](open-pstack-license.txt), and the standalone authoring skill carries its own notice and origin record. Do not inherit automatic issue filing, commits/PRs, per-feature fan-out, provider dispatch, setup, or publication. Fixture execution and resource discovery do not prove future agent behavior; live-agent evals need separately approved cases, routes, and session/cost limits.
+
+## Landmines
+
+Pinned revision: `92084b12872103b0f9245c0325ab571df00a574b` of `interfere-inc/landmines` (MIT), an Oxlint plugin. Its rules are restated as language-neutral guidance so they apply without the linter; no code is vendored.
+
+| Rules | Local owner |
+| --- | --- |
+| `no-test-doubles`, `strict-msw`, `no-fixed-sleep`, `no-unsignaled-poll`, `no-flake-masking`, allowlist ratchet | `testing-practices` "Honest tests"; evidence policy |
+| `colocated-tests`, `test-file-names` | `testing-practices` "Test files" |
+| `no-comments` | `code-style/references/comments.md` |
+| `package-exports` | `code-style` "Imports & Modules" |
+| `no-explicit-return-types` | `code-style/references/typescript.md` |
+
+Projects that run Oxlint can adopt the plugin itself; that is a per-project choice, not a dependency of this harness.
+
 ## Matt Pocock's composable skills
 
 Pinned revision: `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` of `mattpocock/skills`.

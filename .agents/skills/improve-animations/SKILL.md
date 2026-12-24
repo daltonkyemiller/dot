@@ -16,6 +16,8 @@ One read-only entrypoint for motion judgment. Follow the shared workflow and des
 
 Start with the user's actual request, not a greeting-only response. Resolve consequential ambiguity after inspecting the project. A request to audit does not authorize implementation, installs, publishing, or environment changes. If implementation is requested later, leave read-only mode explicitly and use the ordinary implementation workflow with the relevant craft skill. Do not dispatch an executor or reviewer automatically.
 
+For a concrete dropped-frame problem, use `animation-performance` as the read-only diagnostic specialist. Route authorized implementation to `web-animation-design`, with `gestures` or `choreograph` only where needed; use `remove-animations` when the user explicitly requests subtraction. These specialists do not change this entrypoint's read-only contract or add review launches.
+
 ## Inspect before judging
 
 Identify the stack and installed animation library version, shared motion tokens, representative components, product personality, input methods, interaction frequency, and actual execution target. Trace state and interruption paths rather than searching for isolated CSS strings alone.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.5.2",
   "theme": "grok",
   "quietStartup": true,
   "packages": [
@@ -11,7 +11,9 @@
     "npm:pi-claude-bridge",
     {
       "source": "npm:pi-subagents",
-      "prompts": ["-prompts/review-loop.md"]
+      "prompts": [
+        "-prompts/review-loop.md"
+      ]
     },
     "npm:@heyhuynhgiabuu/pi-pretty",
     "npm:pi-open-tui",
@@ -78,9 +80,11 @@
   ],
   "deviceId": "8fc86d26-15cb-471e-839f-9a97792c4555",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.46.0",
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.84.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.47.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.86.0",
     "{\"source\":\"npm:@heyhuynhgiabuu/pi-pretty\",\"scope\":\"user\"}": "0.9.0",
-    "{\"source\":\"npm:pi-memory\",\"scope\":\"user\"}": "0.4.2"
+    "{\"source\":\"npm:pi-memory\",\"scope\":\"user\"}": "0.4.2",
+    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.4",
+    "{\"source\":\"npm:pi-tern\",\"scope\":\"user\"}": "1.2.0"
   }
 }

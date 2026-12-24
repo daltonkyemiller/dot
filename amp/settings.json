@@ -2,5 +2,13 @@
   "amp.git.commit.ampThread.enabled": false,
   "amp.git.commit.coauthor.enabled": false,
   "amp.skills.disableClaudeCodeSkills": true,
-  "amp.skills.path": "~/.claude/skills:.claude/skills:~/.claude/plugins/cache/claude-plugins-official/frontend-design"
+  "amp.skills.path": "~/.claude/skills:.claude/skills:~/.claude/plugins/cache/claude-plugins-official/frontend-design",
+  "amp.mcpServers": {
+    "zap": {
+      "command": "/opt/homebrew/Cellar/node/26.11.1/bin/node",
+      "args": [
+        "/Users/daltonkyemiller/dev/zap/agent/server.ts"
+      ]
+    }
+  }
 }

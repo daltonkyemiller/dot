@@ -1,6 +1,12 @@
 # One role, native adapters
 
-`designing-interfaces/SKILL.md` is the shared standing instruction source. The Pi role file and Amp child-thread handoff are thin adapters, not independently maintained Designer playbooks. The parent owns review routing under `working-with-evidence`.
+`designing-interfaces/SKILL.md` is the shared standing instruction source. The Pi role file, Amp child-thread handoff, and T3 delegated-task brief are thin adapters, not independently maintained Designer playbooks. The parent owns review routing under `working-with-evidence`.
+
+## T3 Code
+
+Discover `orchestrator_capabilities` and use `delegate_task` with `role: "design"`, the advertised Claude provider instance, `target.model: "claude-opus-5-5"`, and `target.options: {effort: "high"}`. Verify the resolved route from the receipt. Apply the shared policy on unavailable or mismatched routes; do not substitute another model or enable a provider.
+
+The task prompt must explicitly tell the child to read this skill, the canonical design policy, `references/source-and-defaults.md`, Impeccable, and applicable project/craft sources before acting. Give accessible paths or supply the required contents on a different target. T3 children receive the supplied task rather than the parent's conversation; selecting `role: "design"` does not load this playbook or skills. Include the scoped brief, candidate/evidence locations, relevant tool limitations, and the instruction not to delegate. The child reports which design sources it used alongside its implementation or audit evidence.
 
 ## Pi
 

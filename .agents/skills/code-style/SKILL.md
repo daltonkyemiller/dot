@@ -12,7 +12,7 @@ Enforce these rules when writing or modifying code. When in doubt, keep it simpl
 
 1. **No over-engineering.** Don't create abstractions, helpers, or utilities for one-off operations. Three similar lines > a premature abstraction. Only abstract when there's a proven, repeated need.
 2. **Type safety is non-negotiable.** No `any`. No type assertions unless truly unavoidable (and flagged with a comment explaining why). Use `unknown` when a type isn't known. Use discriminated unions over optional fields for state modeling.
-3. **Code speaks for itself.** Almost no comments. Only add them for genuinely tricky "why" explanations or TODO/FIXME markers. No JSDoc unless it's a public library API. No restating what the code does.
+3. **Code speaks for itself.** Default to no comments. Keep only license headers, constraints forced by things we can't change, public API docs, constraint links, justified suppressions, and concrete TODO/FIXMEs. Never narrate, banner, log history, or leave commented-out code. Read `references/comments.md` before adding, keeping, or auditing comments.
 4. **Errors are values.** Prefer Result types (`neverthrow`, `@praha/byethrow` if available) for business logic. Throws are OK for truly exceptional/unrecoverable situations (network failures, etc.). Never silently swallow errors.
 5. **Keep it flat.** Early returns and guard clauses over nested if/else. Never nest ternaries — single-condition ternaries are fine, otherwise use if/else.
 
@@ -41,6 +41,7 @@ Read `references/typescript.md` for detailed TypeScript conventions.
 ## Imports & Modules
 
 - **No barrel exports** (index.ts re-exports). Always import directly from the source file.
+- **Explicit package entrypoints.** In `package.json` `exports`, declare each public entrypoint or named namespace. Never expose arbitrary source with wildcards like `"./*": "./src/*.ts"`.
 - Use path aliases (`@/`) when imports would go more than 2 levels deep. Relative imports are fine for siblings and one level up.
 
 ## Structure

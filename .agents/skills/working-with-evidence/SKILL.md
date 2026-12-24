@@ -17,9 +17,9 @@ Delegated implementation still requires clarification of consequential product a
 2. State the intended outcome, non-goals, and observable acceptance criteria, briefly for small work. Choose a workflow from the user's intent under the shared policy. Ask only consequential questions that investigation cannot answer. A precise request needs no ritual interview.
 3. Identify the actual execution target and available tools before promising proof. Local Mac/Xcode, iOS simulator/device, Fleet Linux, and Amp orbs are separate targets. Never silently substitute one for another.
 4. Implement the smallest verifiable end-to-end slice. Use `code-style`; use `testing-practices` when writing tests. Exercise public seams, derive expected results independently, and avoid speculative scaffolding. The parent normally implements and owns validation; delegate only genuinely separate work.
-5. Execute the acceptance checks against the actual candidate. Reproduce the original failure for a bug fix; for appearance changes inspect rendered captures of affected states on the appropriate platform. Record the evidence and its limits before asking a reviewer for an opinion.
+5. Execute the acceptance checks against the actual candidate using the project's existing verification skill or harness. The evidence policy routes requested recipe creation/maintenance to `building-verification-skills` and measured performance/evaluation claims to `references/benchmarking.md`; neither is mandatory for ordinary validation. Reproduce the original failure for a bug fix; for appearance changes inspect rendered captures of affected states on the appropriate platform. Record the evidence and its limits before asking a reviewer for an opinion.
 6. When the selected workflow calls for independent review, use the native adapter below and the bounded review brief. Fix demonstrated blockers coherently, then revalidate affected checks. Spend the optional recheck only as the policy permits.
-7. Hand back the shortest complete result, review coverage, fresh evidence, limitations, and actual delivery state. Local edits, commits, pushes, publication, and deployment are different states. Never invent permission for external actions.
+7. Reconcile the task record against all agreed acceptance checks and the authorized delivery endpoint. If work remains with a safe authorized next action, continue rather than handing off a phase recap. Follow the workflow reference's Complete/Continue/Waiting/Blocked rules; preserve review usage across iterations. Hand back the shortest complete result only at completion or a genuine waiting/blocked boundary, with fresh evidence, review coverage, limitations, and actual delivery state. Local edits, commits, pushes, publication, and deployment are different states. Never invent permission for external actions.
 
 ## Native agent adapters
 
@@ -27,7 +27,7 @@ Delegated implementation still requires clarification of consequential product a
 - **Pi:** read `references/pi.md`. Use installed `pi-subagents` and the existing configured model routes, not Pistack wrappers or packaged review-loop defaults.
 - **Unavailable adapter:** report the missing capability; do not simulate independent review with the implementing context or silently switch environments/providers.
 
-Ordinary language is sufficient: “MVP first; review later,” “be rigorous,” “grill me before coding,” and “review the deferred work now.” Optional Pi `/workflow` and Amp Harness palette commands send the same user intent. They do not change the billing model, grant permissions, classify quoted keywords, or start an autonomous continuation loop.
+Ordinary language is sufficient: “MVP first; review later,” “be rigorous,” “grill me before coding,” and “review the deferred work now.” Optional Pi `/workflow` and Amp Harness palette commands send the same user intent. They do not change the billing model, grant permissions, classify quoted keywords, or enable automatic continuation. “Keep going until done” separately requests a bounded completion loop where the native adapter supports one; never imply unsupported harnesses have an automatic wake mechanism.
 
 ## Bounded review brief
 
@@ -36,6 +36,7 @@ Provide every reviewer with:
 - User goal, acceptance criteria, non-goals, selected workflow, and assigned review lane.
 - Exact baseline and scoped candidate, including staged, unstaged, deleted, and relevant untracked files; a content fingerprint; an isolated working copy; and any required setup. An automatic worktree is not a dirty-state transfer.
 - Evidence locations, executed commands/results, known gaps, and relevant contracts/callers. Do not expose credentials, unrelated private state, or services without authorization.
+- For risky shared contracts, serialization, lifecycle, concurrency, or migrations, name the key facts the change's safety depends on, their downstream consumers, and the executed probes or missing evidence. The already-budgeted reviewer challenges those premises beyond symbol search; this supplements risk coverage, not another review lane. Preserve unverified concerns when a safe runtime probe is unavailable.
 - The task-wide launches already used and remaining budget, copied from the selected policy. State “Do not delegate or spawn reviewers.”
 - A concise result with separate spec/behavior and quality/invariant verdicts as appropriate. Classify findings as blocking, nonblocking, or unverified concern; cite concrete impact and exact repro evidence when executed. Do not repeat the entire suite without a named doubt.
 

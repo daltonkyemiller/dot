@@ -9,13 +9,13 @@ metadata:
 
 A comprehensive guide for creating animations that feel right, based on Emil Kowalski's "Animations on the Web" course.
 
-## Initial Response
+## Workflow integration and specialist routing
 
-When this skill is first invoked without a specific question, respond only with:
+Follow `working-with-evidence` and its design policy. This is the single web-motion implementation entrypoint; Emil's upstream `animate` is incorporated as [construction guidance](references/building-animations.md) and [component recipes](references/RECIPES.md), not installed as a competing skill. Read those references when building a matching interaction. Reuse existing components and motion tokens; recipes are examples, not permission to add dependencies, fixed duration ceilings, or motion to every control.
 
-> I'm ready to help you with animations based on Emil Kowalski's animations.dev course.
+Start with the actual task, not a greeting. The parent owns delegation and bounded review. Use `improve-animations` for read-only audits/opportunities/reviews, `animation-performance` for frame-cost diagnosis, and `remove-animations` for explicitly requested subtraction. Use `gestures` for web drag/swipe, `choreograph` for relationships among multiple animations, and `animate-expo` for React Native. Do not load every specialist by default.
 
-Do not provide any other information until the user asks a question.
+Project identity, platform conventions, accessibility, and explicit requirements outrank generic advice below. Reduced motion can mean gentler motion or no animation; preserve useful feedback. Check installed library versions before relying on acceleration claims and inspect actual renders/interruption states before reporting success. Review tables supplement the shared finding format rather than creating another review policy.
 
 ## Review Format (Required)
 

@@ -2,8 +2,8 @@
 
 ## File Structure
 
-- Test files live next to the code they test: `foo.ts` + `foo.test.ts`.
-- Name test files `*.test.ts`, not `*.spec.ts` (unless the project already uses spec).
+- Test files live next to the code they test: `foo.ts` + `foo.test.ts`, or in the module's local `tests/` directory.
+- Name test files `*.test.ts`, not `*.spec.ts` (unless the project already uses spec). Fixtures are `*.fixture.ts`; helpers are `*.test-utils.ts`.
 
 ## Test Structure
 
@@ -37,17 +37,21 @@ describe('parseConfig', () => {
 - `toMatchObject` only when you intentionally want partial matching
 - Use `expect.assertions(n)` in async tests with catch blocks to ensure assertions run
 
-## Mocking
+## Dependencies and the network
 
-- Prefer dependency injection over `vi.mock` when possible
-- If you must mock:
+Follow "Honest tests" in `SKILL.md`. In Vitest that means:
+
+- No `vi.mock`, `vi.doMock`, `vi.stubGlobal`, `vi.fn(impl)`, or `mockReturnValue`/`mockResolvedValue`/`mockImplementation` on a spy.
+- Intercept the network with MSW, started strictly:
   ```ts
-  import { vi } from 'vitest'
+  import { setupServer } from 'msw/node'
 
-  const mockFetch = vi.fn()
+  const server = setupServer(...handlers)
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterEach(() => server.resetHandlers())
+  afterAll(() => server.close())
   ```
-- Reset mocks in `beforeEach`, not `afterEach` — guarantees clean state before each test
-- Never mock the module under test
+- `vi.spyOn(object, 'method')` without a replacement is fine for observing real calls.
 
 ## Async Tests
 
@@ -60,6 +64,18 @@ it('fetches data', async () => {
 
 - Always `await` — don't return promises
 - Use `vi.useFakeTimers()` for time-dependent tests, but call `vi.useRealTimers()` in cleanup
+- Never `await new Promise((resolve) => setTimeout(resolve, ms))` or `await setTimeout(ms)` from `timers/promises` in a test
+- To wait for a callback, resolve a deferred from it:
+  ```ts
+  const received = Promise.withResolvers<Request>()
+  server.use(http.post('/events', ({ request }) => {
+    received.resolve(request)
+    return HttpResponse.json({ ok: true })
+  }))
+  await trackEvent('signup')
+  const request = await received.promise
+  ```
+- No `retry` options and no raised `timeout`, `testTimeout`, or `hookTimeout`
 
 ## Test Isolation
 

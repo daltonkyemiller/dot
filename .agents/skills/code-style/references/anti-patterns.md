@@ -18,9 +18,11 @@ These are patterns Claude commonly produces that do not match the desired code s
 
 ## Verbosity
 
-- **Restating the obvious in comments**: `// increment counter` above `counter++`.
+- **Restating the obvious in comments**: `// increment counter` above `counter++`. See `comments.md` for the full keep list.
+- **Comments that defend code**: a paragraph explaining surprising code we own means the code should change.
+- **Suppressing a real check**: `@ts-ignore` or `eslint-disable` on a rule that catches bugs. Fix the code instead.
 - **JSDoc on everything**: Only on public library APIs, if at all.
-- **Explicit return types on simple functions**: Let TypeScript infer when the return is obvious.
+- **Explicit return types on implementations**: Let TypeScript infer them; use `satisfies` to pin a contract. See `typescript.md` for exemptions.
 - **Verbose destructuring**: Don't destructure just to rename — only if it improves clarity.
 
 ## Structure

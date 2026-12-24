@@ -26,13 +26,12 @@
 - Prefer Result types (`neverthrow` or `@praha/byethrow`) for business logic.
 - Pattern:
   ```ts
-  import { ok, err, Result } from 'neverthrow'
+  import { ok, err } from 'neverthrow'
 
-  function parseConfig(raw: string): Result<Config, ParseError> {
-    // ...
-    return ok(config)
-    // or
-    return err(new ParseError('missing field'))
+  function parseConfig(input: unknown) {
+    const parsed = ConfigSchema.safeParse(input)
+    if (!parsed.success) return err(new ParseError(parsed.error.message))
+    return ok(parsed.data)
   }
   ```
 - Throws OK for truly exceptional situations (network down, file system errors).
@@ -43,6 +42,7 @@
 - Prefer arrow functions for callbacks and short expressions.
 - Use named function declarations for top-level functions (hoisting + better stack traces).
 - Keep parameter lists short. If >3 params, use an options object.
+- Don't annotate return types on implementations; let them be inferred. Pin a contract with `satisfies` or a typed variable at the return site. Type predicates (`x is T`), `never`, overload signatures, and bodiless declarations in interfaces or `.d.ts` files are exempt.
 - Use generics when they reduce duplication, not for the sake of it.
 
 ## Assertions & Casting

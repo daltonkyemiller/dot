@@ -5,10 +5,16 @@ Prove agreed outcomes through reproducible observations of the actual candidate.
 ## Scale evidence to the claim
 
 - A typo needs no test. A localized behavior change needs a targeted executed check. Shared or risky behavior needs broader checks and relevant negative/control cases. MVP retains focused validation even when independent review is deferred.
-- Define observable acceptance criteria before choosing the check. Pick asymmetric inputs and both sides of important boundaries so plausible wrong implementations fail. Test outcomes, not mock call order or private helpers.
+- Define observable acceptance criteria before choosing the check. Pick asymmetric inputs and both sides of important boundaries so plausible wrong implementations fail. Test outcomes, not mock call order or private helpers. A test that passes only with its dependency replaced, after a fixed sleep, on retry, or under a raised timeout is not evidence; follow `testing-practices`' honest-test rules.
 - For bugs, reproduce the original scenario before and after when practical. If the baseline cannot run, disclose that rather than inventing before evidence.
 - For UI appearance, render representative affected states/widths and inspect the captures. For interaction or semantics, exercise the interaction and inspect DOM/accessibility/native state as appropriate. Embed the final inspected captures or provide an appropriate live review surface. A screenshot of an unexercised state is not behavioral proof.
 - Run checks on the final changed artifact. Old green output, a build from another checkout, an agent's assertion, and a successful transfer are not a passing acceptance check.
+
+## Reuse project verification
+
+Use the project's existing verification skill or harness for the relevant journey, checking that it still describes the selected candidate and actual target. If a recipe is stale, report the drift and validate directly through the available harness; maintain the recipe only when in scope. Load `building-verification-skills` when creating or maintaining a reusable recipe is requested or part of the agreed deliverable. A missing recipe alone does not authorize generating one; focused validation still applies. Product-specific recipes stay in their project, not the personal/global skill catalog.
+
+For measured performance comparisons or evaluation claims, resolve the installed `working-with-evidence` skill and read `references/benchmarking.md` before measuring or relying on the result. It owns correctness/work counts, comparable configurations, repeatability, noise, limiter checks, and reporting limits; ordinary test counts do not trigger it.
 
 ## Keep the receipt proportional and reproducible
 

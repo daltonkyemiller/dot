@@ -25,11 +25,26 @@ Read the request and relevant code first. State the intended outcome, non-goals,
 Delegation does not waive this intake gate. When a worker's brief leaves consequential user-visible behavior or data handling unresolved, inspect existing contracts first, then return a concise question with alternatives and a recommendation to the assigning parent. Pause the affected implementation until the parent resolves it. A reversible implementation is not permission to choose an unsettled product contract. Do not reopen decisions already supplied by the parent or ask about routine internal implementation details. Clarification is not a reviewer launch and does not reset the task's workflow or review budget.
 
 - **MVP:** ask only essential blocking questions; choose sensible reversible defaults and build the first runnable end-to-end slice promptly. Do not impose an interview, design panel, or extensive specification.
-- **Standard:** resolve consequential ambiguity, then proceed. Do not reopen already settled requirements or delay a precise request for a ritual design approval.
+- **Standard:** for nontrivial builds, resolve unsettled product behavior, edge cases, scope, and acceptance checks before implementation. Investigate facts yourself; ask for decisions with a recommendation. Do not reopen already settled requirements or delay a precise request for a ritual design approval.
 - **Rigorous:** challenge failure modes, boundaries, assumptions, and the validation plan before committing to a shape. Probe disputed technical assumptions. Still avoid hypothetical requirements and architecture panels without a real competing choice.
-- **Explicit "grill me" / "challenge the plan":** stay in planning until the user agrees on consequential decisions. Ask a concise batch with recommendations (one question when answers depend on it); after two question rounds, summarize the remaining decisions and ask whether to continue or build. Do not implement while approval is still withheld. This planning stop does not override an unrelated task's workflow.
+- **Explicit "grill me" / "challenge the plan":** map the decisions and their dependencies. Ask all currently answerable independent questions together, each with a recommended answer; defer questions that depend on unsettled answers. Investigate facts rather than asking the user to discover them. Recompute the open decisions after each round and continue until every in-scope consequential branch is settled and the user confirms shared understanding. There is no fixed question-round cutoff. The user can narrow the scope, stop grilling, or choose MVP. Do not implement while approval is withheld. This planning stop does not override an unrelated task's workflow.
 
 If visual or interaction uncertainty cannot be settled in words, propose a small prototype rather than lengthening the interview. Build in verifiable vertical slices. Use existing test seams and test-first for meaningful behavioral changes when practical, not speculative tests for every helper or glue line.
+
+## Finish the task, not the phase
+
+For substantial work, keep one task record in the existing plan/evidence location or conversation: agreed goal and non-goals, observable acceptance checks, actual target, authorized delivery endpoint, remaining work, selected workflow, review launches used/remaining, and evidence tied to the final candidate. Preserve it across continuation, compaction, and handoff. A new iteration does not reset scope, review usage, or permissions.
+
+After each verifiable slice, update that record and take the next authorized action. Implementation finished, tests green, and review clean are checkpoints; none alone ends a task with other agreed work outstanding. Use progress commentary for intermediate recaps, not a final handoff that asks whether to do work already requested.
+
+At a stopping boundary, classify the task:
+
+- **Complete:** all agreed acceptance checks have fresh supporting evidence on the final candidate and actual target, required bounded review is accounted for, and the authorized delivery endpoint is reached. Report limitations; do not weaken criteria to claim success.
+- **Continue:** agreed work remains and a concrete authorized next action is available. Perform it; no renewed user permission is needed for that already-authorized work.
+- **Waiting:** a user decision, approval, or external event is required. Ask the precise question or use an authorized event subscription/wait mechanism. Do not answer for the user or treat a poll as progress.
+- **Blocked:** a required capability is unavailable, an execution budget is exhausted, or progress requires a decision after focused diagnosis. State the gap and what would unblock it; incomplete is not passed.
+
+Automatic end-turn continuation is opt-in, separate from MVP/Standard/Rigorous review intensity. "Keep going until done" requests a bounded task-scoped loop, not unlimited spend or new permissions. The native adapter owns activation, cancellation, and execution limits. Honor stop/cancel immediately. New user requests supersede the old loop; do not carry automatic continuation into an unrelated task. Repeated failures require diagnosis under the existing stop rules, not blind retries or more reviewers.
 
 ## Review is separate from validation
 
@@ -44,6 +59,12 @@ Review briefs name the intent, non-goals, frozen artifact, exact scope, relevant
 Classify findings as **blocking** (demonstrated incorrectness, missing agreed behavior, credible security/data-loss risk, or a serious contract violation), **nonblocking**, or **unverified concern**. Cite the requirement or invariant, affected code, and concrete impact. Reproduced bug claims include exact commands, actual output, and expected output; architectural/security reasoning without a run stays explicitly unverified, not silently discarded. Do not inflate stylistic preferences or hypothetical future requirements into blockers.
 
 The owner checks each finding against the code and intent, reruns safe focused repros for retained runtime failures, and deduplicates root causes. Reject demonstrably wrong advice immediately with evidence; a reviewer is not an authority to obey. Correct real blocking issues in one coherent fix wave. Record nonblocking suggestions rather than opening a refactoring project.
+
+## Prevent demonstrated recurring mistakes
+
+- Fix the current authorized task first. When a mistake recurs, cite the actual cases and choose the smallest effective prevention: clearer ownership, a type constraint, a useful lint/runtime check, or a behavioral regression test. Use guidance for what still needs judgment; a one-off correction is not a universal rule.
+- Prove a new check catches a representative broken case and accepts a legitimate control. Follow existing test-cost rules rather than creating a check for every instruction.
+- Keep prevention within agreed scope. Propose wider refactors or policy changes instead of silently expanding work; do not automatically create issues, commit, edit tool-owned skills, or maintain a parallel rule registry. Use the same task-wide review budget.
 
 ## Stop rules and token discipline
 

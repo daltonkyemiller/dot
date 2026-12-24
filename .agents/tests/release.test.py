@@ -36,6 +36,8 @@ class ReleaseTests(unittest.TestCase):
         reference.parent.mkdir()
         reference.symlink_to("../../../instructions/design.md")
         self.write("amp/plugins/harness/index.ts", "export default function() {}\n")
+        self.write("amp/plugins/harness/role-briefs.json", json.dumps({"designer": "Design assigned UI.", "worker": "Implement assigned task."}))
+        self.write("amp/plugins/harness/model-overrides.json", "{}")
         self.write("amp/plugins/harness/skills/using-amp-harness/SKILL.md", "---\nname: using-amp-harness\n---\n")
 
     def write(self, name, text):
@@ -71,6 +73,14 @@ class ReleaseTests(unittest.TestCase):
         routes = (output / "plugins/harness/skills/working-with-evidence/references/model-routes.md").read_text()
         self.assertIn("model:claude-opus-5-5, effort:high", routes)
         self.assertIn("openai/gpt-6.1-sol", routes)
+        catalog = (output / "plugins/harness/skills/working-with-evidence/references/role-catalog.ts").read_text()
+        definitions = json.loads(catalog.split("export const roleCatalog = ")[1].removesuffix(" as const\n"))
+        self.assertEqual(definitions, [
+            {"name": "designer", "execution": "native", "model": "external-agent:claude-code",
+             "features": ["model:claude-opus-5-5", "effort:high"], "instructions": "Design assigned UI."},
+            {"name": "worker", "execution": "custom", "model": "openai/gpt-6.1-sol", "reasoningEffort": "high",
+             "features": [], "instructions": "Implement assigned task."},
+        ])
         self.assertNotIn("~/.agents", (output / "AGENTS.md").read_text())
         self.assertEqual(json.loads(result.stdout), json.loads((output / "manifest.json").read_text()))
 
@@ -140,12 +150,55 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual((bundle / "SKILL.md").read_text(), "do not destroy my edit")
 
     def test_wrong_designer_model_is_a_release_error(self):
+        self.write("amp/plugins/harness/role-briefs.json", json.dumps({"designer": "Design assigned UI."}))
         self.write("pi/settings.json", json.dumps({"subagents": {"agentOverrides": {
             "designer": {"model": "claude-bridge/claude-sonnet-5-5", "thinking": "high"},
         }}}))
         result = self.run_cli("--dry-run")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Designer must remain Claude Opus 5.5/high", result.stderr)
+
+    def test_amp_overrides_change_catalog_without_changing_pi_or_claude_subscription_routes(self):
+        pi_settings = (self.root / "pi/settings.json").read_bytes()
+        self.write("amp/plugins/harness/model-overrides.json", json.dumps({
+            "worker": {"model": "claude-bridge/claude-opus-5-5", "thinking": "high"},
+        }))
+        self.assertEqual(self.run_cli("--local-plugin").returncode, 0)
+        catalog = (self.root / "amp/plugins/harness/skills/working-with-evidence/references/role-catalog.ts").read_text()
+        definitions = json.loads(catalog.split("export const roleCatalog = ")[1].removesuffix(" as const\n"))
+        self.assertEqual(definitions[1], {"name": "worker", "execution": "native", "model": "external-agent:claude-code",
+                                          "features": ["model:claude-opus-5-5", "effort:high"],
+                                          "instructions": "Implement assigned task."})
+        self.assertEqual((self.root / "pi/settings.json").read_bytes(), pi_settings)
+        routes = (self.root / "amp/plugins/harness/skills/working-with-evidence/references/model-routes.md").read_text()
+        self.assertIn("| worker | openai/gpt-6.1-sol | high | external-agent:claude-code | model:claude-opus-5-5, effort:high |", routes)
+        self.write("amp/plugins/harness/model-overrides.json", json.dumps({
+            "unknown": {"model": "openai/gpt-6.1-sol", "thinking": "high"},
+        }))
+        result = self.run_cli("--dry-run")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unknown Amp role override", result.stderr)
+        self.write("amp/plugins/harness/model-overrides.json", json.dumps({
+            "designer": {"model": "deepseek/deepseek-v4.1-flash", "thinking": "high"},
+        }))
+        result = self.run_cli("--dry-run")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Designer must remain Claude Opus 5.5/high", result.stderr)
+
+    def test_role_catalog_tracks_canonical_route_changes_and_refuses_missing_briefs(self):
+        self.write("pi/settings.json", json.dumps({"subagents": {"agentOverrides": {
+            "designer": {"model": "claude-bridge/claude-opus-5-5", "thinking": "high"},
+            "worker": {"model": "openai/gpt-6-astra", "thinking": "medium"},
+        }}}))
+        self.assertEqual(self.run_cli("--local-plugin").returncode, 0)
+        catalog = (self.root / "amp/plugins/harness/skills/working-with-evidence/references/role-catalog.ts").read_text()
+        definitions = json.loads(catalog.split("export const roleCatalog = ")[1].removesuffix(" as const\n"))
+        self.assertEqual(definitions[1]["model"], "openai/gpt-6-astra")
+        self.assertEqual(definitions[1]["reasoningEffort"], "medium")
+        self.write("amp/plugins/harness/role-briefs.json", json.dumps({"designer": "Design assigned UI."}))
+        result = self.run_cli("--dry-run")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("exactly one Amp role brief", result.stderr)
 
     def test_required_binary_and_external_symlink_cannot_be_published(self):
         binary = self.root / ".agents/skills/working-with-evidence/image.png"
